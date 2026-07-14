@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Gas Turbine Engine — Self Test · Part 1 of 4 (Q1–75)</title>
+<style>
+:root{
+  --bg:#14171c;
+  --panel:#1b1f26;
+  --panel-2:#20252d;
+  --border:#2b313b;
+  --border-soft:#252b33;
+  --text:#e9e7e2;
+  --muted:#8b919c;
+  --muted-2:#5d636e;
+  --amber:#e8a33d;
+  --amber-dim:#7a5a26;
+  --green:#3fb37f;
+  --green-bg:rgba(63,179,127,0.14);
+  --green-border:#3fb37f;
+  --red:#e0566b;
+  --red-bg:rgba(224,86,107,0.14);
+  --red-border:#e0566b;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  min-height:100vh; min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--amber);}
+
+/* ---- App shell ---- */
+.app{
+  display:flex;
+  min-height:100vh; min-height:100dvh;
+  max-width:1280px;
+  margin:0 auto;
+}
+
+/* ---- Sidebar: breaker panel ---- */
+.sidebar{
+  width:300px;
+  flex-shrink:0;
+  background:var(--panel);
+  border-right:1px solid var(--border);
+  padding:20px 16px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.sidebar-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  padding:0 2px 10px;
+  border-bottom:1px solid var(--border-soft);
+}
+.sidebar-head .eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.12em;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+.sidebar-head .partlabel{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--amber);
+  font-weight:600;
+}
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 14px;
+  font-size:11px;
+  color:var(--muted);
+  padding:0 2px;
+}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block;border:1px solid var(--border);}
+.legend i.lg-default{background:var(--panel-2);}
+.legend i.lg-correct{background:var(--green);border-color:var(--green);}
+.legend i.lg-wrong{background:var(--red);border-color:var(--red);}
+.legend i.lg-current{background:transparent;border-color:var(--amber);}
+
+.breaker-grid{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:7px;
+  overflow-y:auto;
+  padding:2px 2px 8px;
+  flex:1;
+}
+.breaker{
+  position:relative;
+  aspect-ratio:1/1;
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  border-radius:4px;
+  color:var(--muted);
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:background .12s ease, border-color .12s ease, color .12s ease, transform .08s ease;
+  user-select:none;
+}
+.breaker:hover{border-color:var(--muted-2); color:var(--text);}
+.breaker:active{transform:scale(0.93);}
+.breaker.current{border-color:var(--amber); color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset;}
+.breaker.correct{background:var(--green-bg); border-color:var(--green-border); color:var(--green);}
+.breaker.wrong{background:var(--red-bg); border-color:var(--red-border); color:var(--red);}
+.breaker.current.correct{box-shadow:0 0 0 1px var(--green-border) inset;}
+.breaker.current.wrong{box-shadow:0 0 0 1px var(--red-border) inset;}
+
+.sidebar-foot{
+  border-top:1px solid var(--border-soft);
+  padding-top:12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.stat-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);}
+.stat-row b{color:var(--text);font-family:var(--mono);}
+.progress-track{height:5px;border-radius:3px;background:var(--panel-2);overflow:hidden;border:1px solid var(--border-soft);}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--amber-dim),var(--amber));width:0%;transition:width .25s ease;}
+.btn-restart{
+  margin-top:4px;
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--muted);
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.04em;
+  padding:8px 10px;
+  border-radius:4px;
+  cursor:pointer;
+  text-transform:uppercase;
+}
+.btn-restart:hover{border-color:var(--red-border); color:var(--red);}
+
+/* ---- Main panel ---- */
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:18px 28px;
+  border-bottom:1px solid var(--border);
+}
+.topbar .title{
+  font-size:13px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-family:var(--mono);
+}
+.topbar .title b{color:var(--text);}
+.menu-toggle{
+  display:none;
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  color:var(--text);
+  border-radius:4px;
+  padding:7px 10px;
+  font-family:var(--mono);
+  font-size:12px;
+  cursor:pointer;
+}
+.nav-links{font-size:12px;color:var(--muted);font-family:var(--mono);}
+.nav-links a{margin-left:14px;text-decoration:none;}
+.nav-links a:hover{text-decoration:underline;}
+
+.qwrap{
+  flex:1;
+  padding:28px 32px 0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  overflow-y:auto;
+}
+.qcard{
+  width:100%;
+  max-width:680px;
+}
+.qmeta{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:14px;
+}
+.qnum-badge{
+  font-family:var(--mono);
+  font-size:12px;
+  font-weight:700;
+  color:var(--amber);
+  border:1px solid var(--amber-dim);
+  border-radius:4px;
+  padding:3px 9px;
+  letter-spacing:.03em;
+}
+.qstatus{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--muted-2);
+}
+.qtext{
+  font-size:21px;
+  line-height:1.5;
+  font-weight:500;
+  color:var(--text);
+  margin:0 0 26px;
+}
+.options{display:flex;flex-direction:column;gap:11px;margin-bottom:8px;}
+.opt{
+  display:flex;
+  align-items:flex-start;
+  gap:13px;
+  text-align:left;
+  width:100%;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px 16px;
+  font-size:15.5px;
+  line-height:1.45;
+  color:var(--text);
+  cursor:pointer;
+  font-family:var(--sans);
+  transition:border-color .12s ease, background .12s ease;
+}
+.opt:hover:not(.locked){border-color:var(--muted-2); background:var(--panel-2);}
+.opt .optlet{
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:13px;
+  color:var(--muted);
+  border:1px solid var(--border);
+  border-radius:4px;
+  width:22px;
+  height:22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  margin-top:1px;
+  text-transform:uppercase;
+}
+.opt.locked{cursor:default;}
+.opt.is-correct{background:var(--green-bg); border-color:var(--green-border);}
+.opt.is-correct .optlet{border-color:var(--green-border); color:var(--green);}
+.opt.is-wrong{background:var(--red-bg); border-color:var(--red-border);}
+.opt.is-wrong .optlet{border-color:var(--red-border); color:var(--red);}
+.opt .mark{margin-left:auto; font-family:var(--mono); font-weight:700; font-size:14px; padding-left:10px; flex-shrink:0;}
+.opt.is-correct .mark{color:var(--green);}
+.opt.is-wrong .mark{color:var(--red);}
+
+.feedback-line{
+  font-family:var(--mono);
+  font-size:12.5px;
+  letter-spacing:.02em;
+  padding:11px 0 0;
+  min-height:20px;
+}
+.feedback-line.correct{color:var(--green);}
+.feedback-line.wrong{color:var(--red);}
+
+.navbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:18px 32px 26px;
+  max-width:680px;
+  width:100%;
+  margin:0 auto;
+}
+.navbtn{
+  font-family:var(--mono);
+  font-size:13px;
+  letter-spacing:.04em;
+  padding:11px 20px;
+  border-radius:6px;
+  border:1px solid var(--border);
+  background:var(--panel-2);
+  color:var(--text);
+  cursor:pointer;
+  text-transform:uppercase;
+}
+.navbtn:hover:not(:disabled){border-color:var(--muted-2);}
+.navbtn:disabled{opacity:.35; cursor:default;}
+.navbtn.primary{background:var(--amber); color:#1b1306; border-color:var(--amber); font-weight:700;}
+.navbtn.primary:hover:not(:disabled){background:#f2b35a;}
+
+/* ---- Done screen ---- */
+.done{
+  width:100%;
+  max-width:560px;
+  text-align:center;
+  padding:40px 0;
+}
+.done .score{
+  font-family:var(--mono);
+  font-size:56px;
+  font-weight:700;
+  color:var(--amber);
+  margin:6px 0 4px;
+}
+.done .scoresub{color:var(--muted); margin-bottom:28px; font-size:14px;}
+.done .actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+
+/* ---- Mobile ---- */
+@media (max-width:860px){
+  .app{flex-direction:column;}
+  .sidebar{
+    width:100%;
+    border-right:none;
+    border-bottom:1px solid var(--border);
+    max-height:0;
+    overflow:hidden;
+    padding:0 16px;
+    transition:max-height .2s ease;
+  }
+  .sidebar.open{max-height:70vh; padding:16px 16px 16px;}
+  .menu-toggle{display:inline-block;}
+  .breaker-grid{grid-template-columns:repeat(8,1fr); max-height:38vh;}
+  .qwrap{padding:20px 16px 0;}
+  .navbar{padding:14px 16px 22px;}
+  .qtext{font-size:18px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <span class="eyebrow">Question panel</span>
+      <span class="partlabel">PART 1/4</span>
+    </div>
+    <div class="legend">
+      <span><i class="lg-default"></i>unanswered</span>
+      <span><i class="lg-current"></i>current</span>
+      <span><i class="lg-correct"></i>correct</span>
+      <span><i class="lg-wrong"></i>incorrect</span>
+    </div>
+    <div class="breaker-grid" id="breakerGrid"></div>
+    <div class="sidebar-foot">
+      <div class="stat-row"><span>Answered</span><b id="statAnswered">0 / 75</b></div>
+      <div class="stat-row"><span>Correct</span><b id="statCorrect">0</b></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <button class="btn-restart" id="btnRestart">Restart this part</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="menu-toggle" id="menuToggle">☰ Questions</button>
+      <div class="title">Gas Turbine Engine <b>· Self Test</b></div>
+      <div class="nav-links"> <a href="part2.html">Part 2 →</a></div>
+    </div>
+
+    <div class="qwrap" id="qwrap"></div>
+
+    <div class="navbar" id="navbar">
+      <button class="navbtn" id="btnBack">← Back</button>
+      <button class="navbtn primary" id="btnNext">Next →</button>
+    </div>
+  </main>
+
+</div>
+
+<script>
+const DATA = [{"num": 1, "q": "A piston engine is rated in brake horsepower (BHP). How are turbo-prop and turbo-shaft engines rated?", "a": "Turbo-prop and turbo-shaft engines are rated in thrust horsepower (THP)", "b": "Turbo-prop and turbo-shaft engines are rated in shaft horsepower (SHP)", "c": "Turbo-prop and turbo-shaft engines are also rated in BHP", "correct": "b"}, {"num": 2, "q": "From where does the scramjet get its name?", "a": "The scramjet gets its name from the fact that it has supersonic combustion", "b": "The scramjet gets its name from the fact that it has subsonic combustion", "c": "The scramjet gets its name from the fact that it has super clean combustion", "correct": "a"}, {"num": 3, "q": "How does the ramjet compress the inlet air?", "a": "The ramjet compresses the inlet air by the forward motion", "b": "The ramjet compresses the inlet air using an air compressor", "c": "The ramjet compresses the inlet air using the exhaust pressure", "correct": "a"}, {"num": 4, "q": "In a thermodynamic process, what is energy that is unavailable to do work known as?", "a": "The energy that is unavailable to do work is known as internal energy", "b": "The energy that is unavailable to do work is known as entropy", "c": "The energy that is unavailable to do work is known as latent energy", "correct": "b"}, {"num": 5, "q": "In its simplest form, into what two energy sections can the jet engine be split?", "a": "The two energy sections the jet engine can be split into are; the kinetic followed by potential", "b": "The two energy sections the jet engine can be split into are; the potential followed by kinetic", "c": "The two energy sections the jet engine can be split into are; the thermal followed by kinetic", "correct": "b"}, {"num": 6, "q": "In the Brayton cycle, what factor is constant as the heat is added?", "a": "In the Brayton cycle, the heat is added at a constant volume", "b": "In the Brayton cycle, the heat is added at a constant pressure", "c": "In the Brayton cycle, the heat is added at a constant temperature", "correct": "b"}, {"num": 7, "q": "What does the second law of thermodynamics state?", "a": "The second law of thermodynamics states that the change of internal energy is energy added minus work done", "b": "The second law of thermodynamics states that heat energy always flows from a hot body to a colder body", "c": "The second law of thermodynamics states that no internal energy exists at absolute zero", "correct": "b"}, {"num": 8, "q": "What factor must remain constant for a thermodynamic process to obey Boyle's law?", "a": "For a thermodynamic process to obey Boyle's law, it must remain at a constant pressure", "b": "For a thermodynamic process to obey Boyle's law, it must remain at a constant temperature", "c": "For a thermodynamic process to obey Boyle's law, it must remain at a constant volume", "correct": "b"}, {"num": 9, "q": "What happens when a pressurised gas expands?", "a": "When pressurised gas expands, it can do work", "b": "When pressurised gas expands, its temperature increases", "c": "When pressurised gas expands, work must be done on it", "correct": "a"}, {"num": 10, "q": "What is a coupled turbo-prop engine also known as?", "a": "A coupled turbo-prop engine is sometimes called a compounded engine", "b": "A coupled turbo-prop engine is sometimes called an APU", "c": "A coupled turbo-prop engine is sometimes called a two-spool engine", "correct": "a"}, {"num": 11, "q": "What is another name for an athodyd (aero-thermodynamic duct)?", "a": "An athodyd is also known as a scramjet", "b": "An athodyd is also known as a pulsejet", "c": "An athodyd is also known as a ramjet", "correct": "c"}, {"num": 12, "q": "What is the Brayton cycle?", "a": "The Brayton cycle is a constant temperature cycle", "b": "The Brayton cycle is a constant pressure cycle", "c": "The Brayton cycle is a constant volume cycle", "correct": "b"}, {"num": 13, "q": "What is the definition of the power required for lifting 75 kilograms through 1 metre in 1 second?", "a": "The power required for lifting 75 kilograms through 1 metre in 1 second is 1 Joule", "b": "The power required for lifting 75 kilograms through 1 metre in 1 second is 1 horsepower", "c": "The power required for lifting 75 kilograms through 1 metre in 1 second is 1 Watt", "correct": "b"}, {"num": 14, "q": "What is the formula for potential energy?", "a": "Epot = ½mv² (½ mass × velocity²)", "b": "Epot = ma (mass × acceleration)", "c": "Epot = mgh (mass × gravity × height)", "correct": "c"}, {"num": 15, "q": "What is the kinetic energy imparted when a jet engine at rest propels 50 kg of air rearwards at 20 m/s?", "a": "A jet engine at rest imparts 1,000 J of kinetic energy to 50 kg of air it propels at 20 m/s", "b": "A jet engine at rest imparts 10,000 J of kinetic energy to 50 kg of air it propels at 20 m/s", "c": "A jet engine at rest imparts 500 J of kinetic energy to 50 kg of air it propels at 20 m/s", "correct": "b"}, {"num": 16, "q": "What is the kinetic energy imparted when a jet engine at rest propels 50 kg of air rearwards at 20 m/s?", "a": "A jet engine at rest imparts 1,000 J of kinetic energy to 50 kg of air it propels at 20 m/s", "b": "A jet engine at rest imparts 10,000 J of kinetic energy to 50 kg of air it propels at 20 m/s", "c": "A jet engine at rest imparts 500 J of kinetic energy to 50 kg of air it propels at 20 m/s", "correct": "b"}, {"num": 17, "q": "Which law demonstrates that a thermodynamic process cannot do work?", "a": "Boyle's law demonstrates that a thermodynamic process cannot do work", "b": "Charles' law demonstrates that a thermodynamic process cannot do work", "c": "Gay Lussac's law demonstrates that a thermodynamic process cannot do work", "correct": "c"}, {"num": 18, "q": "At least how much bigger is the scavenge pump element than the pressure pump?", "a": "The scavenge pump element and the pressure pump are the same size", "b": "The scavenge pump element is at least 1½ times bigger than the pressure pump", "c": "The scavenge pump element is at least twice as big as the pressure pump", "correct": "b"}, {"num": 19, "q": "From where does the air pressure in the oil tank come?", "a": "The air pressure in the oil tank comes from the bleed air", "b": "The air pressure in the oil tank comes from the fan air", "c": "The air pressure in the oil tank comes from the scavenge oil from the labyrinth seals", "correct": "c"}, {"num": 20, "q": "How does pressurised air get into bearing housings?", "a": "The heat from the bearings causes the surrounding air to expand, thus increasing the pressure", "b": "Pressurised air gets into bearing housings by air released from the pressurised oil jets", "c": "Pressurised air gets into bearing housings by gas path air leakage across bearing chamber labyrinth seals", "correct": "c"}, {"num": 21, "q": "How is the oil moved from the oil tank to the oil pump in large gas turbine engines used for transport aircraft?", "a": "The oil is moved from the oil tank to the oil pump by a low-pressure or booster pump", "b": "The oil is moved from the oil tank to the oil pump by pressurising the oil tank", "c": "The oil is moved from the oil tank to the oil pump by gravity", "correct": "c"}, {"num": 22, "q": "How many pump elements could typically be in a large engine oil pump assembly?", "a": "In a large engine oil pump assembly, there may typically be 7 pressure and 1 scavenge pump elements", "b": "In a large engine oil pump assembly, there may typically be 1 pressure and up to 7 scavenge pump elements", "c": "In a large engine oil pump assembly, there may typically be 2 pressure and 2 scavenge pump elements", "correct": "b"}, {"num": 23, "q": "How many scavenge oil pumps will there be in a system?", "a": "There will be one scavenge oil pump for every bearing sump", "b": "There will be the same number as pressure pumps", "c": "There will be one scavenge oil pump in a system", "correct": "a"}, {"num": 24, "q": "In addition to lubrication, what is an advantage of squeeze film lubrication?", "a": "Squeeze film lubrication reduces the temperature in the bearing housing", "b": "Squeeze film lubrication cleans the bearing and housing assembly", "c": "Squeeze film lubrication dampens vibrations from the bearing to the housing", "correct": "c"}, {"num": 25, "q": "What effect does increased temperature have on the viscosity of engine oil?", "a": "Increased temperature increases oil viscosity", "b": "The temperature does not affect oil viscosity", "c": "Increased temperature decreases oil viscosity", "correct": "c"}, {"num": 26, "q": "What happens in a pressure relief valve (PRV) oil system?", "a": "In a PRV oil system, the PRV operates as a regulator valve", "b": "In a PRV oil system, the PRV operates as an over-pressurisation valve", "c": "In a PRV oil system, the oil pressure varies with the engine RPM", "correct": "a"}, {"num": 27, "q": "What is descriptive of a cold tank oil system?", "a": "In a cold tank oil system, the fuel/oil heat exchanger is placed in the pressure part of the oil system", "b": "In a cold tank oil system, the oil tank is cooled by ram air", "c": "In a cold tank oil system, the fuel/oil heat exchanger is placed in the scavenging part of the oil system", "correct": "c"}, {"num": 28, "q": "What is the definition of a full-flow oil system?", "a": "A full-flow oil system regulates the oil pressure at a fixed value regardless of the engine speed", "b": "A full-flow oil system has to change oil pressure with changing engine speed", "c": "A full-flow oil system has the same oil flow in all bearing sumps", "correct": "b"}, {"num": 29, "q": "What is the purpose of a float valve in the filler of an oil tank?", "a": "The purpose of the filler of an oil tank is to indicate the oil quantity in the oil tank", "b": "The purpose of the filler of an oil tank is to enable rapid replenishment without removing the oil filler cap", "c": "The purpose of the filler of an oil tank is to prevent oil loss if the filler cap is not fitted", "correct": "c"}, {"num": 30, "q": "What is the purpose of an anti-syphon device in an oil system?", "a": "The purpose of an anti-syphon device in an oil system is to prevent overfilling when replenishing the oil system", "b": "The purpose of an anti-syphon device in an oil system is to prevent the oil tank from draining down to the gearbox on shutdown", "c": "The purpose of an anti-syphon device in an oil system is to prevent oil flow from the gearbox to the oil tank", "correct": "b"}, {"num": 31, "q": "What type of lubrication system is used with an inverted oil system?", "a": "An inverted oil system uses a dry sump system", "b": "An inverted oil system uses either a wet sump or dry sump system", "c": "An inverted oil system uses a wet sump system", "correct": "a"}, {"num": 32, "q": "What type of pump is a gerotor pump?", "a": "A gerotor pump is a variable displacement pump", "b": "A gerotor pump is a non-demand displacement pump", "c": "A gerotor pump is a positive displacement pump", "correct": "c"}, {"num": 33, "q": "What type of system is in use if the oil pressure rises and falls with the engine RPM?", "a": "Either pressure-relief system or full-flow system - as both systems do that", "b": "In a pressure relief system, the oil pressure rises and falls with the engine RPM", "c": "In a full-flow system, the oil pressure rises and falls with the engine RPM", "correct": "c"}, {"num": 34, "q": "Where are fibre filters usually fitted?", "a": "Fibre filters are usually only fitted in the pressure filter", "b": "Fibre filters are usually only fitted in the scavenge filter", "c": "Fibre filters are usually fitted in either the scavenge or pressure filter", "correct": "b"}, {"num": 35, "q": "How can you increase fuel flow to the burners?", "a": "To increase fuel flow to the burners, either decrease the pressure drop across the orifice or increase the size of the orifice", "b": "To increase fuel flow to the burners, either increase the pressure drop across the orifice or decrease the size of the orifice", "c": "To increase fuel flow to the burners, either increase the pressure drop across the orifice or increase the size of the orifice", "correct": "c"}, {"num": 36, "q": "How do spur gear pumps deliver fuel?", "a": "Spur gear pumps can be used only as booster pumps because they cannot deliver enough fuel required by the engine", "b": "Spur gear pumps deliver more fuel than is required by the engine at any time", "c": "Spur gear pumps deliver exactly the amount of fuel as is required by the engine at any time", "correct": "b"}, {"num": 37, "q": "How is a cleanable screen fuel filter most effectively cleaned?", "a": "A cleanable screen fuel filter is most effectively cleaned by washing in a kerosene bath", "b": "A cleanable screen fuel filter is most effectively cleaned in an ultrasonic bath", "c": "A cleanable screen fuel filter is most effectively cleaned with soap and hot water", "correct": "b"}, {"num": 38, "q": "How is the throttle setting transmitted to the EEC in a FADEC-equipped system?", "a": "In a FADEC-equipped system, the throttle setting is transmitted to the EEC via LVDTs located on the EEC", "b": "In a FADEC-equipped system, the throttle setting is transmitted to the EEC via RVDTs or resolvers located on the throttle quadrant", "c": "In a FADEC-equipped system, the throttle setting is transmitted to the EEC via RVDTs or resolvers located on the Hydro-Mechanical Unit", "correct": "b"}, {"num": 39, "q": "How many outputs does each permanent magnet generator have, and of what type?", "a": "Each permanent magnet generator has one AC output", "b": "Each permanent magnet generator has two DC outputs", "c": "Each permanent magnet generator has two AC outputs", "correct": "c"}, {"num": 40, "q": "If FADEC loses a pressure sensor, it goes to soft reversion mode. What happens in soft reversion mode?", "a": "In soft reversion mode, the standard ISA pressure is assumed", "b": "In soft reversion mode, thrust is set as a direct relation to the throttle position", "c": "In soft reversion mode, the last known pressure is assumed", "correct": "c"}, {"num": 41, "q": "In an HP fuel pump, how is the variable swashplate position controlled?", "a": "In an HP fuel pump, the variable swashplate position is controlled by a spring opposed by the HP output pressure", "b": "In an HP fuel pump, the variable swashplate position is controlled by servo pressure opposed by HP output pressure", "c": "In an HP fuel pump, the variable swashplate position is controlled by servo pressure opposed by a spring", "correct": "c"}, {"num": 42, "q": "What fuel schedule is required to maintain a constant power schedule in a climb?", "a": "To maintain a constant power schedule in a climb, an increasing fuel schedule is required", "b": "To maintain a constant power schedule in a climb, fuel flow remains constant", "c": "To maintain a constant power schedule in a climb, a decreasing fuel schedule is required", "correct": "c"}, {"num": 43, "q": "What happens if a FADEC loses a sensory input?", "a": "If a FADEC loses a sensory input, it will go into hard reversion mode before soft reversion mode", "b": "If a FADEC loses a sensory input, it will go into soft reversion mode and hard reversion mode simultaneously", "c": "If a FADEC loses a sensory input, it will go into soft reversion mode before hard reversion mode", "correct": "c"}, {"num": 44, "q": "What happens if the metering valve orifice size is increased?", "a": "If the metering valve orifice size is increased, metered fuel pressures remain constant", "b": "If the metering valve orifice size is increased, metered fuel pressure increases, and pump pressure decreases", "c": "If the metering valve orifice size is increased, pump pressure increases, and metered fuel pressure decreases", "correct": "b"}, {"num": 45, "q": "What is true of a kinetic knife when compared to a half-ball valve?", "a": "Compared to a half-ball valve, a kinetic knife is less complex", "b": "Compared to a half-ball valve, a kinetic knife is more sensitive to pressure changes", "c": "Compared to a half-ball valve, a kinetic knife is less susceptible to dirt blockage", "correct": "c"}, {"num": 46, "q": "What type of valve is the metering valve?", "a": "The metering valve is a variable orifice", "b": "The metering valve is a fixed displacement valve", "c": "The metering valve is a fixed orifice", "correct": "a"}, {"num": 47, "q": "When is a swashplate pump at the greatest stroke position?", "a": "A swashplate pump is at greatest stroke position at take-off (full power)", "b": "A swashplate pump is at greatest stroke position during the approach to landing (idle power)", "c": "A swashplate pump is at greatest stroke position in cruise flight", "correct": "a"}, {"num": 48, "q": "Which channel of the EEC (Channel A or Channel B) is in control of the engine?", "a": "The channels alternate on each engine start if they are equally healthy", "b": "Channel A is always in control if they are equally healthy", "c": "Channel B is always in control, and the pilot can switch on Channel A at any time", "correct": "a"}, {"num": 49, "q": "Which type of governor is used to avoid adjustments for varying the specific gravity of fuel?", "a": "A centrifugal governor is used to avoid adjustments for varying specific gravity of fuel", "b": "A hydromechanical governor is used to avoid adjustments for varying specific gravity of fuel", "c": "An LP centrifugal governor is used to avoid adjustments for varying specific gravity of fuel", "correct": "b"}, {"num": 50, "q": "With what type of nozzle systems are gear-type fuel pumps typically used?", "a": "Gear-type fuel pumps are typically used for systems with air spray nozzles", "b": "Gear-type fuel pumps are typically used for systems with simplex nozzles", "c": "Gear-type fuel pumps are typically used for systems with duplex nozzles", "correct": "a"}, {"num": 51, "q": "With what type(s) of data do sensors in a FADEC system supply the EEC?", "a": "Sensors in a FADEC system supply the EEC with digital and with analogue data", "b": "Sensors in a FADEC system only supply the EEC with digital data. They do not supply analogue data", "c": "Sensors in a FADEC system only supply the EEC with analogue data. They do not supply digital data", "correct": "a"}, {"num": 52, "q": "Engines that use a pressure balance chamber to relieve the load on the thrust bearing use air pressure acting on a pressure seal to exert what force on the engine rotor?", "a": "A pressure balance chamber exerts a forward or rearward force on the engine rotor, depending on the phase of operation", "b": "A pressure balance chamber always exerts a forward force on the engine rotor", "c": "A pressure balance chamber always exerts a rearward force on the engine rotor", "correct": "b"}, {"num": 53, "q": "From which two (2) engine compressor stages is air for cabin pressurisation tapped?", "a": "Air for cabin pressurisation is tapped from both the early stage and the later stage at all times during normal operation", "b": "Air for cabin pressurisation is tapped from the later stage for normal operation, and only supplemented by the earlier stage if required", "c": "Air for cabin pressurisation is tapped from the early stage for normal operation, and only supplemented by the later stage if required", "correct": "c"}, {"num": 54, "q": "How can the axial bearing loads be relieved?", "a": "The axial bearing loads can be relieved by a load spring on the shaft", "b": "The axial bearing loads can be relieved by special load bearings for axial load", "c": "The axial bearing loads can be relieved by the use of balance air and seals", "correct": "c"}, {"num": 55, "q": "How does active clearance control maintain an optimum turbine case clearance?", "a": "Active clearance control maintains an optimum turbine case clearance by cooling the turbine rotors as required", "b": "Active clearance control maintains an optimum turbine case clearance by cooling the turbine case as required", "c": "Active clearance control maintains an optimum turbine case clearance by heating the turbine case as required", "correct": "b"}, {"num": 56, "q": "How does the turbine-tip clearance-control system control the tip clearance?", "a": "The turbine-tip clearance-control system controls the tip clearance by controlled cooling of the turbine disk", "b": "The turbine-tip clearance-control system controls the tip clearance by controlled cooling of the turbine's outer casing", "c": "The turbine-tip clearance-control system controls the tip clearance by controlled cooling of the turbine blades", "correct": "b"}, {"num": 57, "q": "How does the turbine-tip clearance-control system control the tip clearance?", "a": "The turbine-tip clearance-control system controls the tip clearance by controlled cooling of the turbine disk", "b": "The turbine-tip clearance-control system controls the tip clearance by controlled cooling of the turbine's outer casing", "c": "The turbine-tip clearance-control system controls the tip clearance by controlled cooling of the turbine blades", "correct": "b"}, {"num": 58, "q": "How is the engine power loss due to high-pressure air bleed minimised?", "a": "Engine power loss due to high-pressure air bleed is minimised by using a higher pressure stage when there is sufficient pressure", "b": "Engine power loss due to high-pressure air bleed is minimised by using a lower pressure stage when there is sufficient pressure", "c": "Engine power loss due to high-pressure air bleed is minimised by turning off the bleed air when at cruise", "correct": "b"}, {"num": 59, "q": "During engine start, when should the starter be disengaged?", "a": "The starter should be disengaged immediately after the engine has reached a self-sustaining speed", "b": "The starter should be disengaged immediately after the engine has reached idle RPM", "c": "The starter should be disengaged immediately after the fuel flow divider selects the primary fuel nozzles", "correct": "a"}, {"num": 60, "q": "For what purpose is the electrical connection to an air starter?", "a": "The electrical connection to an air starter is for the flyweight cut-out switch", "b": "The electrical connection to an air starter is for the electric motor", "c": "The electrical connection to an air starter is for the oil temperature sensor", "correct": "a"}, {"num": 61, "q": "Is ignition required if an engine needs to be restarted during flight?", "a": "Ignition is always required if an engine needs to be restarted during flight", "b": "Ignition may be required if an engine needs to be restarted during flight", "c": "Ignition is not required if an engine needs to be restarted during flight", "correct": "a"}, {"num": 62, "q": "Is ignition required if an engine needs to be restarted during flight?", "a": "Ignition is always required if an engine needs to be restarted during flight", "b": "Ignition may be required if an engine needs to be restarted during flight", "c": "Ignition is not required if an engine needs to be restarted during flight", "correct": "a"}, {"num": 63, "q": "What can cause a hot start?", "a": "A low starter voltage can cause a hot start", "b": "A hot start can be caused by starting too rapidly", "c": "A hot start can be caused by late fuel initiation", "correct": "a"}, {"num": 64, "q": "What can cause a wet start?", "a": "A wet start can be caused by water contamination in the fuel", "b": "A wet start can be caused by excessive fuel", "c": "A wet start can be caused by a low voltage supply to the starter", "correct": "b"}, {"num": 65, "q": "What does the \"START\" master switch in the cockpit do?", "a": "The \"START\" master switch in the cockpit switches the starting system to \"ON\"; on some aircraft, it prepares the engine's hydraulic system for the start operation", "b": "The \"START\" master switch in the cockpit switches the starting system to \"ON\"; on some aircraft, it also prepares the aircraft's electrical system for the start operation", "c": "The \"START\" master switch in the cockpit only switches the starting system \"ON\"; it does not affect the aircraft's electrical or engine hydraulic systems", "correct": "b"}, {"num": 66, "q": "What fields does a starter-generator have?", "a": "A starter-generator has a shunt field for starting and the same field for generating", "b": "A starter-generator has a series field for starting and the same field for generating", "c": "A starter-generator has a series field for starting and a shunt field for generating", "correct": "c"}, {"num": 67, "q": "What is the purpose of the gearbox inside an air starter?", "a": "The purpose of the gearbox inside an air starter is to increase the rotational speed", "b": "The purpose of the gearbox inside an air starter is to change the direction of rotation", "c": "The purpose of the gearbox inside an air starter is to increase the torque", "correct": "c"}, {"num": 68, "q": "What is the typical idle speed of the high-pressure compressor?", "a": "The high-pressure compressor's typical idle speed is 75%", "b": "The high-pressure compressor's typical idle speed is 60%", "c": "The high-pressure compressor's typical idle speed is 40%", "correct": "b"}, {"num": 69, "q": "What is true of a pneumatic start valve?", "a": "A pneumatic start valve is electrically unlocked and electrically opened", "b": "A pneumatic start valve is pneumatically unlocked and electrically opened", "c": "A pneumatic start valve is electrically unlocked and pneumatically opened", "correct": "c"}, {"num": 70, "q": "What type of start is it when an engine reaches self-sustaining speed but fails to reach idle speed?", "a": "When an engine reaches self-sustaining speed but fails to reach idle speed, it is called a 'hung start'", "b": "When an engine reaches self-sustaining speed but fails to reach idle speed, it is called a 'hot start'", "c": "When an engine reaches self-sustaining speed but fails to reach idle speed, it is called a 'wet start'", "correct": "a"}, {"num": 71, "q": "When does a sprag clutch enable the starter to be engaged?", "a": "A sprag clutch enables the starter to be engaged when the starter speed is less than the engine speed", "b": "A sprag clutch enables the starter to be engaged any time that power is applied to the starter motor", "c": "A sprag clutch enables the starter to be engaged when the starter speed is more than the engine speed", "correct": "c"}, {"num": 72, "q": "When does a sprag clutch enable the starter to be engaged?", "a": "A sprag clutch enables the starter to be engaged when the starter speed is less than the engine speed", "b": "A sprag clutch enables the starter to be engaged any time that power is applied to the starter motor", "c": "A sprag clutch enables the starter to be engaged when the starter speed is more than the engine speed", "correct": "c"}, {"num": 73, "q": "Which of the following might cause serious damage to the engine?", "a": "Serious damage to the engine may be caused if the igniters are switched on before the fuel", "b": "Serious damage to the engine may be caused if the fuel is switched on before the ignitors", "c": "Serious damage to the engine may be caused if the starter is switched on before the fuel", "correct": "b"}, {"num": 74, "q": "Which type of igniter plugs are usually used in gas-turbine engine ignition systems?", "a": "Igniters with an air gap or semiconductor surface gap are usually used in gas-turbine engine ignition systems", "b": "Igniters with a heating element, glow-type igniter are usually used in gas-turbine engine ignition systems", "c": "Igniters with low energy and a small electrode gap are usually used in gas-turbine engine ignition systems", "correct": "a"}, {"num": 75, "q": "With what should igniter plugs be cleaned?", "a": "Igniter plugs should be cleaned with a steel brush", "b": "Igniter plugs should be cleaned with a solvent and soft non-metallic brush", "c": "Igniter plugs should be cleaned with abrasive grit blast", "correct": "b"}];
+window.DATA = DATA; // exposed for QA/testing purposes; no functional effect
+const PART_IDX = 1;
+const TOTAL = DATA.length;
+
+const answers = {}; // num -> {sel:'a'|'b'|'c', ok:bool}
+let cur = 0; // index into DATA
+let done = false;
+
+const els = {
+  grid: document.getElementById('breakerGrid'),
+  qwrap: document.getElementById('qwrap'),
+  navbar: document.getElementById('navbar'),
+  btnBack: document.getElementById('btnBack'),
+  btnNext: document.getElementById('btnNext'),
+  btnRestart: document.getElementById('btnRestart'),
+  statAnswered: document.getElementById('statAnswered'),
+  statCorrect: document.getElementById('statCorrect'),
+  progressFill: document.getElementById('progressFill'),
+  sidebar: document.getElementById('sidebar'),
+  menuToggle: document.getElementById('menuToggle'),
+};
+
+function buildGrid(){
+  els.grid.innerHTML = '';
+  DATA.forEach((q, i) => {
+    const b = document.createElement('div');
+    b.className = 'breaker';
+    b.textContent = q.num;
+    b.dataset.idx = i;
+    b.addEventListener('click', () => { done = false; cur = i; render(); closeMobileSidebar(); });
+    els.grid.appendChild(b);
+  });
+}
+
+function refreshGrid(){
+  const tiles = els.grid.children;
+  for (let i=0;i<tiles.length;i++){
+    const t = tiles[i];
+    t.classList.remove('current','correct','wrong');
+    const a = answers[DATA[i].num];
+    if (a) t.classList.add(a.ok ? 'correct' : 'wrong');
+    if (i===cur && !done) t.classList.add('current');
+  }
+}
+
+function refreshStats(){
+  const answeredCount = Object.keys(answers).length;
+  const correctCount = Object.values(answers).filter(a=>a.ok).length;
+  els.statAnswered.textContent = answeredCount + ' / ' + TOTAL;
+  els.statCorrect.textContent = correctCount;
+  els.progressFill.style.width = (answeredCount/TOTAL*100) + '%';
+}
+
+function letterMark(letter){ return letter.toUpperCase(); }
+
+function renderQuestion(){
+  const q = DATA[cur];
+  const a = answers[q.num];
+  const answered = !!a;
+
+  let html = '';
+  html += '<div class="qcard">';
+  html += '<div class="qmeta"><span class="qnum-badge">Q' + q.num + '</span>';
+  html += '<span class="qstatus">' + (answered ? (a.ok ? 'Correct' : 'Incorrect') : 'Not answered yet') + '</span></div>';
+  html += '<p class="qtext">' + escapeHtml(q.q) + '</p>';
+  html += '<div class="options">';
+  ['a','b','c'].forEach(letter => {
+    let cls = 'opt';
+    let mark = '';
+    if (answered){
+      cls += ' locked';
+      if (letter === q.correct){ cls += ' is-correct'; mark = '✓'; }
+      else if (letter === a.sel){ cls += ' is-wrong'; mark = '✗'; }
+    }
+    html += '<button class="' + cls + '" data-letter="' + letter + '" ' + (answered ? 'disabled' : '') + '>';
+    html += '<span class="optlet">' + letterMark(letter) + '</span>';
+    html += '<span>' + escapeHtml(q[letter]) + '</span>';
+    if (mark) html += '<span class="mark">' + mark + '</span>';
+    html += '</button>';
+  });
+  html += '</div>';
+
+  let fbHtml = '';
+  if (answered){
+    if (a.ok){
+      fbHtml = '<div class="feedback-line correct">✓ Correct.</div>';
+    } else {
+      fbHtml = '<div class="feedback-line wrong">✗ Incorrect — correct answer is ' + letterMark(q.correct) + '.</div>';
+    }
+  }
+  html += fbHtml;
+  html += '</div>';
+
+  els.qwrap.innerHTML = html;
+
+  if (!answered){
+    els.qwrap.querySelectorAll('.opt').forEach(btn => {
+      btn.addEventListener('click', () => selectAnswer(q, btn.dataset.letter));
+    });
+  }
+}
+
+function selectAnswer(q, letter){
+  if (answers[q.num]) return;
+  answers[q.num] = { sel: letter, ok: letter === q.correct };
+  refreshStats();
+  refreshGrid();
+  renderQuestion();
+}
+
+function renderDone(){
+  const answeredCount = Object.keys(answers).length;
+  const correctCount = Object.values(answers).filter(a=>a.ok).length;
+  const pct = TOTAL ? Math.round(correctCount/TOTAL*100) : 0;
+  let html = '<div class="done">';
+  html += '<div class="qstatus">PART 1 COMPLETE</div>';
+  html += '<div class="score">' + correctCount + ' / ' + TOTAL + '</div>';
+  html += '<div class="scoresub">' + pct + '% correct · ' + answeredCount + ' of ' + TOTAL + ' answered</div>';
+  html += '<div class="actions">';
+  html += '<button class="navbtn" id="btnReview">Review questions</button>';
+  html += '<button class="navbtn primary" id="btnRestart2">Restart this part</button>';
+  html += '</div></div>';
+  els.qwrap.innerHTML = html;
+  document.getElementById('btnReview').addEventListener('click', () => { done=false; cur = firstUnansweredOrZero(); render(); });
+  document.getElementById('btnRestart2').addEventListener('click', restart);
+}
+
+function firstUnansweredOrZero(){
+  for (let i=0;i<DATA.length;i++){ if(!answers[DATA[i].num]) return i; }
+  return 0;
+}
+
+function render(){
+  if (done){
+    renderDone();
+    els.navbar.style.display = 'none';
+  } else {
+    renderQuestion();
+    els.navbar.style.display = 'flex';
+    els.btnBack.disabled = (cur === 0);
+    els.btnNext.textContent = (cur === DATA.length - 1) ? 'Finish →' : 'Next →';
+  }
+  refreshGrid();
+  refreshStats();
+  els.qwrap.scrollTop = 0;
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+els.btnBack.addEventListener('click', () => { if (cur>0){ cur--; render(); } });
+els.btnNext.addEventListener('click', () => {
+  if (cur < DATA.length - 1){ cur++; render(); }
+  else { done = true; render(); }
+});
+
+function restart(){
+  for (const k in answers) delete answers[k];
+  cur = 0; done = false;
+  render();
+}
+els.btnRestart.addEventListener('click', () => {
+  if (Object.keys(answers).length === 0 || confirm('Clear all your answers for this part and start over?')) restart();
+});
+
+els.menuToggle.addEventListener('click', () => els.sidebar.classList.toggle('open'));
+function closeMobileSidebar(){ if (window.innerWidth <= 860) els.sidebar.classList.remove('open'); }
+
+function initApp(){
+  try {
+    buildGrid();
+    render();
+  } catch (e) {
+    document.body.innerHTML = '<div style="color:#e0566b;background:#14171c;padding:24px;font-family:monospace;white-space:pre-wrap;">Failed to load quiz: ' + (e && e.message ? e.message : e) + '</div>';
+  }
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+</script>
+</body>
+</html>

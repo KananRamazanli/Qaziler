@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Gas Turbine Engine — Self Test · Part 3 of 4 (Q151–225)</title>
+<style>
+:root{
+  --bg:#14171c;
+  --panel:#1b1f26;
+  --panel-2:#20252d;
+  --border:#2b313b;
+  --border-soft:#252b33;
+  --text:#e9e7e2;
+  --muted:#8b919c;
+  --muted-2:#5d636e;
+  --amber:#e8a33d;
+  --amber-dim:#7a5a26;
+  --green:#3fb37f;
+  --green-bg:rgba(63,179,127,0.14);
+  --green-border:#3fb37f;
+  --red:#e0566b;
+  --red-bg:rgba(224,86,107,0.14);
+  --red-border:#e0566b;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  min-height:100vh; min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--amber);}
+
+/* ---- App shell ---- */
+.app{
+  display:flex;
+  min-height:100vh; min-height:100dvh;
+  max-width:1280px;
+  margin:0 auto;
+}
+
+/* ---- Sidebar: breaker panel ---- */
+.sidebar{
+  width:300px;
+  flex-shrink:0;
+  background:var(--panel);
+  border-right:1px solid var(--border);
+  padding:20px 16px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.sidebar-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  padding:0 2px 10px;
+  border-bottom:1px solid var(--border-soft);
+}
+.sidebar-head .eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.12em;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+.sidebar-head .partlabel{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--amber);
+  font-weight:600;
+}
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 14px;
+  font-size:11px;
+  color:var(--muted);
+  padding:0 2px;
+}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block;border:1px solid var(--border);}
+.legend i.lg-default{background:var(--panel-2);}
+.legend i.lg-correct{background:var(--green);border-color:var(--green);}
+.legend i.lg-wrong{background:var(--red);border-color:var(--red);}
+.legend i.lg-current{background:transparent;border-color:var(--amber);}
+
+.breaker-grid{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:7px;
+  overflow-y:auto;
+  padding:2px 2px 8px;
+  flex:1;
+}
+.breaker{
+  position:relative;
+  aspect-ratio:1/1;
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  border-radius:4px;
+  color:var(--muted);
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:background .12s ease, border-color .12s ease, color .12s ease, transform .08s ease;
+  user-select:none;
+}
+.breaker:hover{border-color:var(--muted-2); color:var(--text);}
+.breaker:active{transform:scale(0.93);}
+.breaker.current{border-color:var(--amber); color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset;}
+.breaker.correct{background:var(--green-bg); border-color:var(--green-border); color:var(--green);}
+.breaker.wrong{background:var(--red-bg); border-color:var(--red-border); color:var(--red);}
+.breaker.current.correct{box-shadow:0 0 0 1px var(--green-border) inset;}
+.breaker.current.wrong{box-shadow:0 0 0 1px var(--red-border) inset;}
+
+.sidebar-foot{
+  border-top:1px solid var(--border-soft);
+  padding-top:12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.stat-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);}
+.stat-row b{color:var(--text);font-family:var(--mono);}
+.progress-track{height:5px;border-radius:3px;background:var(--panel-2);overflow:hidden;border:1px solid var(--border-soft);}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--amber-dim),var(--amber));width:0%;transition:width .25s ease;}
+.btn-restart{
+  margin-top:4px;
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--muted);
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.04em;
+  padding:8px 10px;
+  border-radius:4px;
+  cursor:pointer;
+  text-transform:uppercase;
+}
+.btn-restart:hover{border-color:var(--red-border); color:var(--red);}
+
+/* ---- Main panel ---- */
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:18px 28px;
+  border-bottom:1px solid var(--border);
+}
+.topbar .title{
+  font-size:13px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-family:var(--mono);
+}
+.topbar .title b{color:var(--text);}
+.menu-toggle{
+  display:none;
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  color:var(--text);
+  border-radius:4px;
+  padding:7px 10px;
+  font-family:var(--mono);
+  font-size:12px;
+  cursor:pointer;
+}
+.nav-links{font-size:12px;color:var(--muted);font-family:var(--mono);}
+.nav-links a{margin-left:14px;text-decoration:none;}
+.nav-links a:hover{text-decoration:underline;}
+
+.qwrap{
+  flex:1;
+  padding:28px 32px 0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  overflow-y:auto;
+}
+.qcard{
+  width:100%;
+  max-width:680px;
+}
+.qmeta{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:14px;
+}
+.qnum-badge{
+  font-family:var(--mono);
+  font-size:12px;
+  font-weight:700;
+  color:var(--amber);
+  border:1px solid var(--amber-dim);
+  border-radius:4px;
+  padding:3px 9px;
+  letter-spacing:.03em;
+}
+.qstatus{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--muted-2);
+}
+.qtext{
+  font-size:21px;
+  line-height:1.5;
+  font-weight:500;
+  color:var(--text);
+  margin:0 0 26px;
+}
+.options{display:flex;flex-direction:column;gap:11px;margin-bottom:8px;}
+.opt{
+  display:flex;
+  align-items:flex-start;
+  gap:13px;
+  text-align:left;
+  width:100%;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px 16px;
+  font-size:15.5px;
+  line-height:1.45;
+  color:var(--text);
+  cursor:pointer;
+  font-family:var(--sans);
+  transition:border-color .12s ease, background .12s ease;
+}
+.opt:hover:not(.locked){border-color:var(--muted-2); background:var(--panel-2);}
+.opt .optlet{
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:13px;
+  color:var(--muted);
+  border:1px solid var(--border);
+  border-radius:4px;
+  width:22px;
+  height:22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  margin-top:1px;
+  text-transform:uppercase;
+}
+.opt.locked{cursor:default;}
+.opt.is-correct{background:var(--green-bg); border-color:var(--green-border);}
+.opt.is-correct .optlet{border-color:var(--green-border); color:var(--green);}
+.opt.is-wrong{background:var(--red-bg); border-color:var(--red-border);}
+.opt.is-wrong .optlet{border-color:var(--red-border); color:var(--red);}
+.opt .mark{margin-left:auto; font-family:var(--mono); font-weight:700; font-size:14px; padding-left:10px; flex-shrink:0;}
+.opt.is-correct .mark{color:var(--green);}
+.opt.is-wrong .mark{color:var(--red);}
+
+.feedback-line{
+  font-family:var(--mono);
+  font-size:12.5px;
+  letter-spacing:.02em;
+  padding:11px 0 0;
+  min-height:20px;
+}
+.feedback-line.correct{color:var(--green);}
+.feedback-line.wrong{color:var(--red);}
+
+.navbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:18px 32px 26px;
+  max-width:680px;
+  width:100%;
+  margin:0 auto;
+}
+.navbtn{
+  font-family:var(--mono);
+  font-size:13px;
+  letter-spacing:.04em;
+  padding:11px 20px;
+  border-radius:6px;
+  border:1px solid var(--border);
+  background:var(--panel-2);
+  color:var(--text);
+  cursor:pointer;
+  text-transform:uppercase;
+}
+.navbtn:hover:not(:disabled){border-color:var(--muted-2);}
+.navbtn:disabled{opacity:.35; cursor:default;}
+.navbtn.primary{background:var(--amber); color:#1b1306; border-color:var(--amber); font-weight:700;}
+.navbtn.primary:hover:not(:disabled){background:#f2b35a;}
+
+/* ---- Done screen ---- */
+.done{
+  width:100%;
+  max-width:560px;
+  text-align:center;
+  padding:40px 0;
+}
+.done .score{
+  font-family:var(--mono);
+  font-size:56px;
+  font-weight:700;
+  color:var(--amber);
+  margin:6px 0 4px;
+}
+.done .scoresub{color:var(--muted); margin-bottom:28px; font-size:14px;}
+.done .actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+
+/* ---- Mobile ---- */
+@media (max-width:860px){
+  .app{flex-direction:column;}
+  .sidebar{
+    width:100%;
+    border-right:none;
+    border-bottom:1px solid var(--border);
+    max-height:0;
+    overflow:hidden;
+    padding:0 16px;
+    transition:max-height .2s ease;
+  }
+  .sidebar.open{max-height:70vh; padding:16px 16px 16px;}
+  .menu-toggle{display:inline-block;}
+  .breaker-grid{grid-template-columns:repeat(8,1fr); max-height:38vh;}
+  .qwrap{padding:20px 16px 0;}
+  .navbar{padding:14px 16px 22px;}
+  .qtext{font-size:18px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <span class="eyebrow">Question panel</span>
+      <span class="partlabel">PART 3/4</span>
+    </div>
+    <div class="legend">
+      <span><i class="lg-default"></i>unanswered</span>
+      <span><i class="lg-current"></i>current</span>
+      <span><i class="lg-correct"></i>correct</span>
+      <span><i class="lg-wrong"></i>incorrect</span>
+    </div>
+    <div class="breaker-grid" id="breakerGrid"></div>
+    <div class="sidebar-foot">
+      <div class="stat-row"><span>Answered</span><b id="statAnswered">0 / 75</b></div>
+      <div class="stat-row"><span>Correct</span><b id="statCorrect">0</b></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <button class="btn-restart" id="btnRestart">Restart this part</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="menu-toggle" id="menuToggle">☰ Questions</button>
+      <div class="title">Gas Turbine Engine <b>· Self Test</b></div>
+      <div class="nav-links"><a href="part2.html">← Part 2</a> <a href="part4.html">Part 4 →</a></div>
+    </div>
+
+    <div class="qwrap" id="qwrap"></div>
+
+    <div class="navbar" id="navbar">
+      <button class="navbtn" id="btnBack">← Back</button>
+      <button class="navbtn primary" id="btnNext">Next →</button>
+    </div>
+  </main>
+
+</div>
+
+<script>
+const DATA = [{"num": 151, "q": "How does the specific fuel consumption of a twin-spool low-bypass engine compare with that of a turbojet?", "a": "The specific fuel consumption of a twin-spool low-bypass engine is better than that of a turbojet", "b": "The specific fuel consumption of a twin-spool low-bypass engine is the same as that of a turbojet", "c": "The specific fuel consumption of a twin-spool low-bypass engine is worse than that of a turbojet", "correct": "a"}, {"num": 152, "q": "How is the gross thrust of an engine determined?", "a": "The gross thrust of an engine is determined by measurements taken during flight", "b": "The gross thrust of an engine is determined by a ground run with aircraft stationary", "c": "The gross thrust of an engine is determined by measurements taken in a test cell", "correct": "c"}, {"num": 153, "q": "What gas turbine engine type has the highest propulsive efficiency, below 350 mph?", "a": "Turbojet engine has the highest propulsive efficiency, below 350 mph", "b": "Turbo-prop engine has the highest propulsive efficiency, below 350 mph", "c": "Turbo-shaft engine has the highest propulsive efficiency, below 350 mph", "correct": "b"}, {"num": 154, "q": "What happens to thrust with increasing altitude with a fixed throttle setting?", "a": "With increasing altitude with a fixed throttle setting, thrust increases", "b": "With increasing altitude with a fixed throttle setting, thrust decreases", "c": "With increasing altitude with a fixed throttle setting, thrust remains constant", "correct": "b"}, {"num": 155, "q": "What is the definition of specific fuel consumption?", "a": "Specific fuel consumption is fuel consumed per pound of thrust produced", "b": "Specific fuel consumption is thrust produced per second per pound of fuel", "c": "Specific fuel consumption is thrust produced per pound of fuel consumed", "correct": "c"}, {"num": 156, "q": "What is the propulsive efficiency on full throttle, with the aircraft held stationary on the ground using the wheel brakes?", "a": "With the aircraft held stationary on the ground at full throttle, the propulsive efficiency depends on the fuel flow", "b": "With the aircraft held stationary on the ground at full throttle, the engine's propulsive efficiency is 100%", "c": "With the aircraft held stationary on the ground at full throttle, the engine's propulsive efficiency is 0%", "correct": "c"}, {"num": 157, "q": "What is true of a thrust-specific fuel consumption (TSFC) of 0.5 compared to 0.6?", "a": "A TSFC of 0.5 is more economical compared to 0.6", "b": "A TSFC of 0.5 is less economical compared to 0.6", "c": "It is not possible to compare the economy of a TSFC 0.5 to 0.6", "correct": "a"}, {"num": 158, "q": "What percentage of air in the atmosphere is oxygen?", "a": "25% of air in the atmosphere is oxygen", "b": "78% of air in the atmosphere is oxygen", "c": "21% of air in the atmosphere is oxygen", "correct": "c"}, {"num": 159, "q": "When is a convergent nozzle choked?", "a": "A convergent nozzle is choked when the gas velocity reaches Mach 1 at its exit", "b": "A convergent nozzle is choked when velocity exceeds Mach 1 at its exit", "c": "A convergent nozzle is choked when the gas velocity reaches Mach 0.5 at its exit", "correct": "a"}, {"num": 160, "q": "Where is the highest gas pressure found within the engine?", "a": "The highest gas pressure found within the engine is at the entry to the combustion chamber", "b": "The highest gas pressure found within the engine is at the exit of the combustion chamber", "c": "The highest gas pressure found within the engine is at the final stage of the compressor", "correct": "a"}, {"num": 161, "q": "With a decrease in ambient temperature, and a fixed power lever position, how is the net thrust affected?", "a": "With a decrease in ambient temperature and a fixed power lever position, the net thrust remains the same", "b": "With a decrease in ambient temperature and a fixed power lever position, the net thrust is decreased", "c": "With a decrease in ambient temperature and a fixed power lever position, the net thrust is increased", "correct": "c"}, {"num": 162, "q": "For what is a discharge plug on the aircraft fuselage?", "a": "A discharge plug on the aircraft fuselage confirms that the fire extinguisher has been fired", "b": "A discharge plug on the aircraft fuselage confirms that the fire extinguisher is fully pressurised", "c": "A discharge plug on the aircraft fuselage confirms that the fire extinguisher squib is still intact", "correct": "a"}, {"num": 163, "q": "For what purpose is a heater in a thermocouple-type fire sensor system?", "a": "A heater in a thermocouple-type fire sensor system is to form the hot junction", "b": "A heater in a thermocouple-type fire sensor system is to prevent icing", "c": "A heater in a thermocouple-type fire sensor system is for system test", "correct": "c"}, {"num": 164, "q": "How do dual-loop fire detector systems reduce the probability of a false warning alarm?", "a": "To reduce the probability of a false warning, dual-loop fire detector systems only go into alarm if both loops sense fire", "b": "To reduce the probability of a false warning, dual-loop fire detector systems only go into alarm if either loop senses fire", "c": "To reduce the probability of a false warning, dual-loop fire detector systems only go into alarm if either or both loops sense fire", "correct": "a"}, {"num": 165, "q": "What activates the engine fire-extinguisher-discharge indicators on the flight deck?", "a": "Engine fire-extinguisher-discharge indicators on the flight deck are activated by high-pressure switches in the extinguishant discharge pipes", "b": "Temperature sensors in the engine nacelle activate engine fire-extinguisher-discharge indicators on the flight deck", "c": "Engine fire-extinguisher-discharge indicators on the flight deck are activated by low-pressure switches on the extinguisher bottles", "correct": "c"}, {"num": 166, "q": "What agent type for engine fire extinguishing does a recently certified aircraft use?", "a": "A recently certified aircraft uses HFC-125 for engine fire extinguishing", "b": "A recently certified aircraft uses Halon 1301 for engine fire extinguishing", "c": "A recently certified aircraft uses Halon 1211 for engine fire extinguishing", "correct": "a"}, {"num": 167, "q": "What does it indicate, if a yellow disc is missing from the side of the fuselage or pylon?", "a": "On some aircraft, if a yellow disc is missing from the side of the fuselage or pylon, this means the engine fire extinguisher has overheated", "b": "On some aircraft, if a yellow disc is missing from the side of the fuselage or pylon, this means the pilot has activated the engine fire extinguisher", "c": "On some aircraft, if a yellow disc is missing from the side of the fuselage or pylon, this means the engine fire extinguisher is serviceable", "correct": "b"}, {"num": 168, "q": "What does the liberated hydrogen cause when a pneumatic fire detector is rapidly heated?", "a": "When a pneumatic fire detector is rapidly heated, hydrogen is liberated, causing the integrity switch to open", "b": "When a pneumatic fire detector is rapidly heated, hydrogen is liberated, causing the alarm switch to reset", "c": "When a pneumatic fire detector is rapidly heated, hydrogen is liberated, causing sufficient gas pressure to close the alarm switch", "correct": "c"}, {"num": 169, "q": "What happens when the eutectic salt inside a fire wire detector melts?", "a": "When eutectic salt melts, the resistance between the centre wire and outer sheath increases rapidly and triggers a warning", "b": "When eutectic salt melts, the resistance between the centre wire and outer sheath drops rapidly and triggers a warning", "c": "When eutectic salt melts, the resistance between the centre wire and outer sheath drops rapidly and the control unit resets the warning", "correct": "b"}, {"num": 170, "q": "What is the electrical polarity of the outer sheath of a Fenwall or Kidde fire detection loop?", "a": "The outer sheath of a Fenwall or Kidde fire detection loop is electrically negative", "b": "The outer sheath of a Fenwall or Kidde fire detection loop is electrically positive", "c": "The outer sheath of a Fenwall or Kidde fire detection loop is electrically grounded", "correct": "c"}, {"num": 171, "q": "What is the purpose of the grommets that retain the fire detector loops?", "a": "The grommets retaining the fire detector loops prevent moisture ingress", "b": "The grommets retaining the fire detector loops provide vibration protection", "c": "The grommets retaining the fire detector loops electrically insulate the sensor", "correct": "b"}, {"num": 172, "q": "What maintenance or repair can you do if an engine's continuous loop fire wire is found to have a nick or kink?", "a": "If an engine's continuous loop fire wire is found to have a nick or kink, the damage can be cut out and re-joined by soldering", "b": "If an engine's continuous loop fire wire is found to have a nick or kink, the fire wire must be replaced", "c": "If an engine's continuous loop fire wire is found to have a nick or kink, the damage can be carefully filed out", "correct": "b"}, {"num": 173, "q": "What will operating a \"SQUIB TEST\" button on the flight deck do?", "a": "Operation of a \"SQUIB TEST\" button on the flight deck performs an insulation test of the squibs", "b": "Operation of a \"SQUIB TEST\" button on the flight deck performs a continuity test of the squibs", "c": "Operation of a \"SQUIB TEST\" button on the flight deck fires the squibs", "correct": "b"}, {"num": 174, "q": "When checking the weight and pressure of an engine fire bottle, why should the ambient temperature be considered?", "a": "When checking the weight and pressure of an engine fire bottle, the ambient temperature should be taken into account because the weight increases at higher ambient temperatures", "b": "When checking the weight and pressure of an engine fire bottle, the ambient temperature should be taken into account because the pressure increases at higher ambient temperatures", "c": "When checking the weight and pressure of an engine fire bottle, the ambient temperature should be taken into account because the weight and pressure both increase at higher ambient temperatures", "correct": "b"}, {"num": 175, "q": "Why are multiple bimetallic overheat detectors connected in parallel?", "a": "Multiple bimetallic overheat detectors are connected in parallel to provide variable alarm temperatures", "b": "Multiple bimetallic overheat detectors are connected in parallel to provide linear fire detection", "c": "Multiple bimetallic overheat detectors are connected in parallel to provide increased detection probability", "correct": "c"}, {"num": 176, "q": "Damage to what part of a fan blade requires that it would normally be replaced?", "a": "A fan blade is normally replaced if damage is found at the leading edge", "b": "A fan blade is normally replaced if damage is found at the root", "c": "A fan blade is normally replaced if damage is found at the snubber strut", "correct": "b"}, {"num": 177, "q": "During engine start, a starter motor should disconnect at what approximate speed, as a percentage of maximum?", "a": "During engine start, a starter motor should disconnect at 65% of the maximum", "b": "During engine start, a starter motor should disconnect at 45% of the maximum", "c": "During engine start, a starter motor should disconnect at 55% of the maximum", "correct": "c"}, {"num": 178, "q": "During the start of a turbine engine, rotation is OK, ignition is OK, but fuel flow is too high. What should you do?", "a": "You continue the start sequence but reduce the fuel flow using the throttle lever to minimize the risk of overtemperature", "b": "Abort the start because there is an imminent risk of a hot start, which always must be reported", "c": "Continue starting, but monitor EGT and monitor that the temperature peak does not exceed maximum", "correct": "b"}, {"num": 179, "q": "How is the HP compressor inspected for damage?", "a": "The HP compressor is inspected for damage using a strong light via the LP compressor inlet", "b": "The HP compressor is inspected for damage using a boroscope procedure via an access port", "c": "The HP compressor module should be removed and inspected on a bench", "correct": "b"}, {"num": 180, "q": "On what part of a fan blade is the most critical area for damage?", "a": "The most critical area for damage on a fan blade is at the blade's leading edge", "b": "The most critical area for damage on a fan blade is at the blade's tip", "c": "The most critical area for damage on a fan blade is at the blade root", "correct": "c"}, {"num": 181, "q": "On what type of aircraft configuration is thrust balancing most critical while test-running a single engine under high power?", "a": "When test-running a single engine under high power, thrust balancing is more critical on aircraft with wing-mounted engines", "b": "When test-running a single engine under high power, thrust balancing is most critical on aircraft with tail-mounted engines", "c": "When test-running a single engine under high power, thrust balancing is equally critical on all aircraft types", "correct": "a"}, {"num": 182, "q": "On which engine component surface do sulphur deposits mainly collect?", "a": "Sulphur deposits mainly collect on the surface of the turbine components", "b": "Sulphur deposits mainly collect on the surface of the compressor components", "c": "Sulphur deposits mainly collect on the surface of the exhaust", "correct": "a"}, {"num": 183, "q": "What does 'thrust balancing' mean, with regard to engine run-up?", "a": "Thrust balancing means the tested engine must run at a specific power setting", "b": "Thrust balancing means the untested engine must run at a specific power setting", "c": "Thrust balancing means both engines must run at the same power setting within a 1% tolerance", "correct": "b"}, {"num": 184, "q": "What does a power assurance check on a turbine engine tell you?", "a": "A power assurance check on a turbine engine tells you if the engine fuel control can control all of its functions", "b": "A power assurance check on a turbine engine tells you if the engine can deliver the certified take-off thrust", "c": "A power assurance check on a turbine engine tells you that if the engine delivers the correct power to the accessory systems", "correct": "b"}, {"num": 185, "q": "What is a power assurance test?", "a": "A power assurance test is to verify that the engine can achieve maximum power as rated", "b": "A power assurance test is to verify that the engine can accelerate or decelerate without surging or flaming out", "c": "A power assurance test is to verify that the engine can achieve a specified power without exceeding flat-rated EGT", "correct": "c"}, {"num": 186, "q": "What is on-condition maintenance?", "a": "On-condition maintenance uses the principle of only inspecting for damage when it is suspected", "b": "On-condition maintenance is used when trend monitoring is inappropriate", "c": "On-condition maintenance uses the principle of not replacing a component at a fixed time", "correct": "c"}, {"num": 187, "q": "What is the primary health indication to be monitored during an engine run?", "a": "The primary health indication to be monitored during an engine run is the oil pressure", "b": "The primary health indication to be monitored during an engine run is the fuel flow", "c": "The primary health indication to be monitored during an engine run is the EGT", "correct": "c"}, {"num": 188, "q": "What is the procedure before ground running an engine?", "a": "If you have not ground run an engine before, read the AMM for the engine ground run procedure before ground running an engine", "b": "Before ground running an engine, check the tech log for entries that may have an effect on or jeopardise the ground run", "c": "Before ground running an engine, fit chocks or put the parking brake on", "correct": "b"}, {"num": 189, "q": "What part of an engine is 'ferrography' used to examine?", "a": "Ferrography is used to examine combustion chambers", "b": "Ferrography is used to examine engine oil", "c": "Ferrography is used to examine turbine blades", "correct": "b"}, {"num": 190, "q": "What should the average vibration level of a mid-term engine not exceed?", "a": "The average vibration level of a mid-term engine should not exceed two (2) units", "b": "The average vibration level of a mid-term engine should not exceed five (5) units", "c": "The average vibration level of a mid-term engine should not exceed ten (10) units", "correct": "a"}, {"num": 191, "q": "When can you expect the starter valve to be closed during engine start?", "a": "You can expect the starter valve to be closed at approximately 60% N2", "b": "You can expect the starter valve to be closed at approximately 50% N1", "c": "You can expect the starter valve to be closed at approximately 50% N2", "correct": "c"}, {"num": 192, "q": "When should you consider whether there are icing conditions during engine run-up?", "a": "You consider whether there are icing conditions during engine run-up when the outside air temperature is above a specified temperature", "b": "You consider whether there are icing conditions during engine run-up when the outside air temperature is within a specified range of the ice-melting-point temperature", "c": "You consider whether there are icing conditions during engine run-up when the outside air temperature is within a specified range of the dew-point temperature", "correct": "c"}, {"num": 193, "q": "When there is no equipment to find the phase angle of imbalance, what balance method is used?", "a": "Dynamic trim balancing is used when there is no equipment to find the phase angle of imbalance", "b": "Cold fan trim balancing is used when there is no equipment to find the phase angle of imbalance", "c": "Three-shot balancing is used when there is no equipment to find the phase angle of imbalance", "correct": "c"}, {"num": 194, "q": "Which of the following is a major factor determining the amount of thrust balancing required when test-running one engine?", "a": "A major factor determining the amount of thrust balancing required when test-running one engine is the weight and balance of the aircraft", "b": "A major factor determining the amount of thrust balancing required when test-running one engine is the connection of the nosewheel steering", "c": "A major factor determining the amount of thrust balancing required when test-running one engine is the communication between the flight deck and ground staff", "correct": "a"}, {"num": 195, "q": "Which of the following is not a preventive maintenance process?", "a": "On-condition maintenance is not a preventive maintenance process", "b": "Hard-time maintenance is not a preventive maintenance process", "c": "Condition monitoring is not a preventive maintenance process", "correct": "c"}, {"num": 196, "q": "Generally, up to what period can an installed gas turbine engine be stored without any maintenance action other than fitting covers and blanks to the intake?", "a": "Other than fitting covers and blanks to the intake, an installed gas turbine engine can be stored for 12 months without any maintenance", "b": "Other than fitting covers and blanks to the intake, an installed gas turbine engine can be stored for 30 days without any maintenance", "c": "Other than fitting covers and blanks to the intake, an installed gas turbine engine can be stored for 7 days without any maintenance", "correct": "c"}, {"num": 197, "q": "How often should an engine in long-term storage but not protected in a moisture-vapour-proof (MVP) envelope, be inspected?", "a": "If an engine is in long-term storage but is not protected in a moisture-vapour-proof (MVP) envelope, it should be inspected every two weeks", "b": "If an engine is in long-term storage but is not protected in a moisture-vapour-proof (MVP) envelope, it should be inspected every two years", "c": "If an engine is in long-term storage but is not protected in a moisture-vapour-proof (MVP) envelope, it should be inspected every two months", "correct": "a"}, {"num": 198, "q": "On which engines might the pressure rig method of periodic oil circulation be used?", "a": "The pressure rig method of periodic oil circulation is only used on uninstalled engines", "b": "The pressure rig method of periodic oil circulation is only used on installed engines", "c": "The pressure rig method of periodic oil circulation is used on installed or uninstalled engines", "correct": "c"}, {"num": 199, "q": "What does a fuel system in long-term storage need?", "a": "A fuel system in long-term storage does not need to be inhibited", "b": "A fuel system in long-term storage is inhibited with an approved inhibiting oil", "c": "A fuel system in long-term storage is inhibited with the normal operating fuel", "correct": "b"}, {"num": 200, "q": "What is the purpose of inhibiting the fuel system for engine storage?", "a": "The purpose of inhibiting the fuel system for engine storage is to prevent water in the fuel from icing", "b": "The purpose of inhibiting the fuel system for engine storage is to prevent water in the fuel from causing corrosion", "c": "The purpose of inhibiting the fuel system for engine storage is to prevent fuel from evaporating and leaving a sticky deposit", "correct": "b"}, {"num": 201, "q": "What should be done to the oil system before an engine is sealed in a moisture-vapour-proof envelope?", "a": "Before an engine is sealed in a moisture-vapour-proof envelope, its oil system should be filled with normal operating oil, and the fuel system removed", "b": "Before an engine is sealed in a moisture-vapour-proof envelope, its oil system should be filled with normal operating oil, and the fuel system inhibited", "c": "Before an engine is sealed in a moisture-vapour-proof envelope, its oil system should be drained of normal operating oil, and the fuel system inhibited", "correct": "c"}, {"num": 202, "q": "When is the humidity indicator checked on a preserved engine?", "a": "The humidity indicator is checked on a preserved engine after one month", "b": "The humidity indicator is checked on a preserved engine after one year", "c": "The humidity indicator is checked on a preserved engine after six months", "correct": "a"}, {"num": 203, "q": "At what speed do supersonic intakes deliver air to the compressor's face?", "a": "Supersonic intakes deliver air to the compressor face at Mach 1", "b": "Supersonic intakes deliver air to the compressor face at supersonic speed", "c": "Supersonic intakes deliver air to the compressor face at subsonic speed", "correct": "c"}, {"num": 204, "q": "For what speed of aircraft is pitot intake suitable?", "a": "A pitot intake is suitable for subsonic aircraft", "b": "A pitot intake is suitable for all aircraft speed types", "c": "A pitot intake is suitable for supersonic aircraft", "correct": "a"}, {"num": 205, "q": "From where is engine anti-ice air taken?", "a": "Engine anti-ice air is taken from the low-pressure (LP) turbine", "b": "Engine anti-ice air is taken from the low-pressure (LP) compressor", "c": "Engine anti-ice air is taken from the high-pressure (HP) compressor", "correct": "c"}, {"num": 206, "q": "How are icing conditions defined?", "a": "Icing conditions are when the ambient temperature is less than 0° Celsius", "b": "Icing conditions are when the ambient temperature is less than +10° Celsius and there is visible moisture", "c": "Icing conditions are when the ambient temperature is less than +10° Celsius", "correct": "b"}, {"num": 207, "q": "How does using an electrical engine inlet anti-icing system affect exhaust gas temperature (EGT)?", "a": "The use of an electrical engine inlet anti-icing system has no appreciable effect on engine EGT", "b": "The use of an electrical engine inlet anti-icing system causes the engine EGT to rise", "c": "The use of an electrical engine inlet anti-icing system causes the engine EGT to drop", "correct": "a"}, {"num": 208, "q": "On which type of engine are electrical heater mats mainly used?", "a": "Electrical heater mats are mainly used on the pure jet engine intakes", "b": "Electrical heater mats are mainly used on turbo-prop engine intakes and propellers", "c": "Electrical heater mats are mainly used on auxiliary power units", "correct": "b"}, {"num": 209, "q": "Typically, at what sort of speed is intake ram recovery achieved?", "a": "Intake ram recovery is typically achieved at a speed of Mach 1", "b": "Intake ram recovery is typically achieved at a speed of 300-350 knots", "c": "Intake ram recovery is typically achieved at a speed of 100-200 knots", "correct": "b"}, {"num": 210, "q": "What does ram drag do to thrust?", "a": "Ram drag causes net thrust to be lower than gross thrust", "b": "Ram drag causes net thrust to be greater than gross thrust", "c": "Ram drag causes gross thrust to increase with forward airspeed", "correct": "a"}, {"num": 211, "q": "What is the most efficient intake profile for a turbofan engine?", "a": "The most efficient intake profile for a turbofan engine is a turbo-prop annular", "b": "The most efficient intake profile for a turbofan engine is a divided intake", "c": "The most efficient intake profile for a turbofan engine is a Pitot", "correct": "c"}, {"num": 212, "q": "What opens the anti-icing valve in an inlet hot-air ice-protection system?", "a": "An electrical actuator opens the anti-icing valve in an inlet hot-air ice-protection system", "b": "A spring opens the anti-icing valve in an inlet hot-air ice-protection system", "c": "Pneumatic pressure opens the anti-icing valve in an inlet hot-air ice-protection system", "correct": "c"}, {"num": 213, "q": "What shape are Pitot intakes, from front to rear?", "a": "Pitot intakes are parallel from front to rear", "b": "Pitot intakes are divergent from front to rear", "c": "Pitot intakes are convergent from front to rear", "correct": "b"}, {"num": 214, "q": "When is a 'de-icing' system fitted to an engine inlet?", "a": "De-icing of engine inlets is sometimes used, but only where no damage is guaranteed", "b": "De-icing of engine inlets is always used because it is more efficient than anti-ice", "c": "De-icing of engine inlets is never used due to the possibility of shed ice damage", "correct": "a"}, {"num": 215, "q": "When is an auxiliary power unit (APU) intake door fully open?", "a": "An APU intake door is only fully open when the aircraft is stationary", "b": "An APU intake door is fully open whenever the APU is operating", "c": "An APU intake door is only fully open during flight", "correct": "b"}, {"num": 216, "q": "When it reaches the compressor face, what is the optimum airflow speed in a supersonic intake?", "a": "The optimum speed of airflow in a supersonic intake at the compressor face is Mach 2", "b": "The optimum speed of airflow in a supersonic intake at the compressor face is Mach 0.4", "c": "The optimum speed of airflow in a supersonic intake at the compressor face is Mach 1", "correct": "b"}, {"num": 217, "q": "How does the relationship between the airflow axial velocity and the RPM change the angle of attack?", "a": "A change in RPM does not have any effect on the angle of attack of the rotor blade", "b": "An increased RPM causes a higher angle of attack of the rotor blade", "c": "A decreased RPM causes a higher angle of attack of the rotor blade", "correct": "b"}, {"num": 218, "q": "How is a compressor balanced?", "a": "A compressor is balanced by adding weights on the same side as the heavy point", "b": "A compressor is balanced by adding weights on the opposite side from the heavy point", "c": "A compressor is balanced by removing weights on the opposite side from the heavy point", "correct": "b"}, {"num": 219, "q": "How is the axial velocity of airflow through the axial flow compressor maintained by design?", "a": "The axial velocity of airflow through the axial flow compressor is maintained by adjusting the blade angle to maintain the angle of attack", "b": "The axial velocity of airflow through the axial flow compressor is maintained by gradually increasing the rotor speed from front to rear", "c": "A reducing annulus between the rotor drum and the case maintains the axial velocity of airflow through the axial flow compressor", "correct": "c"}, {"num": 220, "q": "What happens to airflow velocity in an axial flow compressor rotor and stator respectively?", "a": "Airflow velocity in an axial flow compressor decreases in the rotor and increases in the stator", "b": "Airflow velocity in an axial flow compressor increases in the rotor and decreases in the stator", "c": "Airflow velocity in an axial flow compressor increases in the rotor and increases in the stator", "correct": "b"}, {"num": 221, "q": "What is correct concerning the airflow through a centrifugal compressor rotor?", "a": "When airflow flows through a centrifugal compressor rotor, pressure, temperature, and velocity all increase", "b": "When airflow flows through a centrifugal compressor rotor, pressure and temperature increase, and velocity decreases", "c": "When airflow flows through a centrifugal compressor rotor, pressure and velocity increase, and temperature decreases", "correct": "a"}, {"num": 222, "q": "What is the design point of a compressor?", "a": "The design point of a compressor is the optimum compression ratio", "b": "The design point of a compressor is the optimum rotational speed", "c": "The design point of a compressor is the optimum air density", "correct": "b"}, {"num": 223, "q": "What is the difference between surge and stall?", "a": "Nothing; surge and stall are alternative names for the same airflow breakdown phenomenon", "b": "Stall happens at low altitude and surge happens at high altitude", "c": "Stall affects a single stage whilst surge is a complete breakdown of the airflow in the compressor", "correct": "c"}, {"num": 224, "q": "What is the typical compression ratio for a single stage of an axial compressor?", "a": "A typical compression ratio for a single stage of an axial compressor is 10:1", "b": "A typical compression ratio for a single stage of an axial compressor is 1.1:1", "c": "A typical compression ratio for a single stage of an axial compressor is 5:1", "correct": "b"}, {"num": 225, "q": "What limits the RPM in a compressor with a parallel rotor drum and tapered case?", "a": "The tip speed of all stages, as all tips travel at the same speed, limits the RPM in a compressor with a parallel rotor drum and tapered case", "b": "The tip speed of the latest (rear) stages limits the RPM in a compressor with a parallel rotor drum and tapered case", "c": "The tip speed of the front stages limits the RPM in a compressor with a parallel rotor drum and tapered case", "correct": "c"}];
+window.DATA = DATA; // exposed for QA/testing purposes; no functional effect
+const PART_IDX = 3;
+const TOTAL = DATA.length;
+
+const answers = {}; // num -> {sel:'a'|'b'|'c', ok:bool}
+let cur = 0; // index into DATA
+let done = false;
+
+const els = {
+  grid: document.getElementById('breakerGrid'),
+  qwrap: document.getElementById('qwrap'),
+  navbar: document.getElementById('navbar'),
+  btnBack: document.getElementById('btnBack'),
+  btnNext: document.getElementById('btnNext'),
+  btnRestart: document.getElementById('btnRestart'),
+  statAnswered: document.getElementById('statAnswered'),
+  statCorrect: document.getElementById('statCorrect'),
+  progressFill: document.getElementById('progressFill'),
+  sidebar: document.getElementById('sidebar'),
+  menuToggle: document.getElementById('menuToggle'),
+};
+
+function buildGrid(){
+  els.grid.innerHTML = '';
+  DATA.forEach((q, i) => {
+    const b = document.createElement('div');
+    b.className = 'breaker';
+    b.textContent = q.num;
+    b.dataset.idx = i;
+    b.addEventListener('click', () => { done = false; cur = i; render(); closeMobileSidebar(); });
+    els.grid.appendChild(b);
+  });
+}
+
+function refreshGrid(){
+  const tiles = els.grid.children;
+  for (let i=0;i<tiles.length;i++){
+    const t = tiles[i];
+    t.classList.remove('current','correct','wrong');
+    const a = answers[DATA[i].num];
+    if (a) t.classList.add(a.ok ? 'correct' : 'wrong');
+    if (i===cur && !done) t.classList.add('current');
+  }
+}
+
+function refreshStats(){
+  const answeredCount = Object.keys(answers).length;
+  const correctCount = Object.values(answers).filter(a=>a.ok).length;
+  els.statAnswered.textContent = answeredCount + ' / ' + TOTAL;
+  els.statCorrect.textContent = correctCount;
+  els.progressFill.style.width = (answeredCount/TOTAL*100) + '%';
+}
+
+function letterMark(letter){ return letter.toUpperCase(); }
+
+function renderQuestion(){
+  const q = DATA[cur];
+  const a = answers[q.num];
+  const answered = !!a;
+
+  let html = '';
+  html += '<div class="qcard">';
+  html += '<div class="qmeta"><span class="qnum-badge">Q' + q.num + '</span>';
+  html += '<span class="qstatus">' + (answered ? (a.ok ? 'Correct' : 'Incorrect') : 'Not answered yet') + '</span></div>';
+  html += '<p class="qtext">' + escapeHtml(q.q) + '</p>';
+  html += '<div class="options">';
+  ['a','b','c'].forEach(letter => {
+    let cls = 'opt';
+    let mark = '';
+    if (answered){
+      cls += ' locked';
+      if (letter === q.correct){ cls += ' is-correct'; mark = '✓'; }
+      else if (letter === a.sel){ cls += ' is-wrong'; mark = '✗'; }
+    }
+    html += '<button class="' + cls + '" data-letter="' + letter + '" ' + (answered ? 'disabled' : '') + '>';
+    html += '<span class="optlet">' + letterMark(letter) + '</span>';
+    html += '<span>' + escapeHtml(q[letter]) + '</span>';
+    if (mark) html += '<span class="mark">' + mark + '</span>';
+    html += '</button>';
+  });
+  html += '</div>';
+
+  let fbHtml = '';
+  if (answered){
+    if (a.ok){
+      fbHtml = '<div class="feedback-line correct">✓ Correct.</div>';
+    } else {
+      fbHtml = '<div class="feedback-line wrong">✗ Incorrect — correct answer is ' + letterMark(q.correct) + '.</div>';
+    }
+  }
+  html += fbHtml;
+  html += '</div>';
+
+  els.qwrap.innerHTML = html;
+
+  if (!answered){
+    els.qwrap.querySelectorAll('.opt').forEach(btn => {
+      btn.addEventListener('click', () => selectAnswer(q, btn.dataset.letter));
+    });
+  }
+}
+
+function selectAnswer(q, letter){
+  if (answers[q.num]) return;
+  answers[q.num] = { sel: letter, ok: letter === q.correct };
+  refreshStats();
+  refreshGrid();
+  renderQuestion();
+}
+
+function renderDone(){
+  const answeredCount = Object.keys(answers).length;
+  const correctCount = Object.values(answers).filter(a=>a.ok).length;
+  const pct = TOTAL ? Math.round(correctCount/TOTAL*100) : 0;
+  let html = '<div class="done">';
+  html += '<div class="qstatus">PART 3 COMPLETE</div>';
+  html += '<div class="score">' + correctCount + ' / ' + TOTAL + '</div>';
+  html += '<div class="scoresub">' + pct + '% correct · ' + answeredCount + ' of ' + TOTAL + ' answered</div>';
+  html += '<div class="actions">';
+  html += '<button class="navbtn" id="btnReview">Review questions</button>';
+  html += '<button class="navbtn primary" id="btnRestart2">Restart this part</button>';
+  html += '</div></div>';
+  els.qwrap.innerHTML = html;
+  document.getElementById('btnReview').addEventListener('click', () => { done=false; cur = firstUnansweredOrZero(); render(); });
+  document.getElementById('btnRestart2').addEventListener('click', restart);
+}
+
+function firstUnansweredOrZero(){
+  for (let i=0;i<DATA.length;i++){ if(!answers[DATA[i].num]) return i; }
+  return 0;
+}
+
+function render(){
+  if (done){
+    renderDone();
+    els.navbar.style.display = 'none';
+  } else {
+    renderQuestion();
+    els.navbar.style.display = 'flex';
+    els.btnBack.disabled = (cur === 0);
+    els.btnNext.textContent = (cur === DATA.length - 1) ? 'Finish →' : 'Next →';
+  }
+  refreshGrid();
+  refreshStats();
+  els.qwrap.scrollTop = 0;
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+els.btnBack.addEventListener('click', () => { if (cur>0){ cur--; render(); } });
+els.btnNext.addEventListener('click', () => {
+  if (cur < DATA.length - 1){ cur++; render(); }
+  else { done = true; render(); }
+});
+
+function restart(){
+  for (const k in answers) delete answers[k];
+  cur = 0; done = false;
+  render();
+}
+els.btnRestart.addEventListener('click', () => {
+  if (Object.keys(answers).length === 0 || confirm('Clear all your answers for this part and start over?')) restart();
+});
+
+els.menuToggle.addEventListener('click', () => els.sidebar.classList.toggle('open'));
+function closeMobileSidebar(){ if (window.innerWidth <= 860) els.sidebar.classList.remove('open'); }
+
+function initApp(){
+  try {
+    buildGrid();
+    render();
+  } catch (e) {
+    document.body.innerHTML = '<div style="color:#e0566b;background:#14171c;padding:24px;font-family:monospace;white-space:pre-wrap;">Failed to load quiz: ' + (e && e.message ? e.message : e) + '</div>';
+  }
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+</script>
+</body>
+</html>

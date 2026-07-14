@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Gas Turbine Engine — Self Test · Part 2 of 4 (Q76–150)</title>
+<style>
+:root{
+  --bg:#14171c;
+  --panel:#1b1f26;
+  --panel-2:#20252d;
+  --border:#2b313b;
+  --border-soft:#252b33;
+  --text:#e9e7e2;
+  --muted:#8b919c;
+  --muted-2:#5d636e;
+  --amber:#e8a33d;
+  --amber-dim:#7a5a26;
+  --green:#3fb37f;
+  --green-bg:rgba(63,179,127,0.14);
+  --green-border:#3fb37f;
+  --red:#e0566b;
+  --red-bg:rgba(224,86,107,0.14);
+  --red-border:#e0566b;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  min-height:100vh; min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--amber);}
+
+/* ---- App shell ---- */
+.app{
+  display:flex;
+  min-height:100vh; min-height:100dvh;
+  max-width:1280px;
+  margin:0 auto;
+}
+
+/* ---- Sidebar: breaker panel ---- */
+.sidebar{
+  width:300px;
+  flex-shrink:0;
+  background:var(--panel);
+  border-right:1px solid var(--border);
+  padding:20px 16px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.sidebar-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  padding:0 2px 10px;
+  border-bottom:1px solid var(--border-soft);
+}
+.sidebar-head .eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.12em;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+.sidebar-head .partlabel{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--amber);
+  font-weight:600;
+}
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 14px;
+  font-size:11px;
+  color:var(--muted);
+  padding:0 2px;
+}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block;border:1px solid var(--border);}
+.legend i.lg-default{background:var(--panel-2);}
+.legend i.lg-correct{background:var(--green);border-color:var(--green);}
+.legend i.lg-wrong{background:var(--red);border-color:var(--red);}
+.legend i.lg-current{background:transparent;border-color:var(--amber);}
+
+.breaker-grid{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:7px;
+  overflow-y:auto;
+  padding:2px 2px 8px;
+  flex:1;
+}
+.breaker{
+  position:relative;
+  aspect-ratio:1/1;
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  border-radius:4px;
+  color:var(--muted);
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:background .12s ease, border-color .12s ease, color .12s ease, transform .08s ease;
+  user-select:none;
+}
+.breaker:hover{border-color:var(--muted-2); color:var(--text);}
+.breaker:active{transform:scale(0.93);}
+.breaker.current{border-color:var(--amber); color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset;}
+.breaker.correct{background:var(--green-bg); border-color:var(--green-border); color:var(--green);}
+.breaker.wrong{background:var(--red-bg); border-color:var(--red-border); color:var(--red);}
+.breaker.current.correct{box-shadow:0 0 0 1px var(--green-border) inset;}
+.breaker.current.wrong{box-shadow:0 0 0 1px var(--red-border) inset;}
+
+.sidebar-foot{
+  border-top:1px solid var(--border-soft);
+  padding-top:12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.stat-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);}
+.stat-row b{color:var(--text);font-family:var(--mono);}
+.progress-track{height:5px;border-radius:3px;background:var(--panel-2);overflow:hidden;border:1px solid var(--border-soft);}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--amber-dim),var(--amber));width:0%;transition:width .25s ease;}
+.btn-restart{
+  margin-top:4px;
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--muted);
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.04em;
+  padding:8px 10px;
+  border-radius:4px;
+  cursor:pointer;
+  text-transform:uppercase;
+}
+.btn-restart:hover{border-color:var(--red-border); color:var(--red);}
+
+/* ---- Main panel ---- */
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:18px 28px;
+  border-bottom:1px solid var(--border);
+}
+.topbar .title{
+  font-size:13px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-family:var(--mono);
+}
+.topbar .title b{color:var(--text);}
+.menu-toggle{
+  display:none;
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  color:var(--text);
+  border-radius:4px;
+  padding:7px 10px;
+  font-family:var(--mono);
+  font-size:12px;
+  cursor:pointer;
+}
+.nav-links{font-size:12px;color:var(--muted);font-family:var(--mono);}
+.nav-links a{margin-left:14px;text-decoration:none;}
+.nav-links a:hover{text-decoration:underline;}
+
+.qwrap{
+  flex:1;
+  padding:28px 32px 0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  overflow-y:auto;
+}
+.qcard{
+  width:100%;
+  max-width:680px;
+}
+.qmeta{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:14px;
+}
+.qnum-badge{
+  font-family:var(--mono);
+  font-size:12px;
+  font-weight:700;
+  color:var(--amber);
+  border:1px solid var(--amber-dim);
+  border-radius:4px;
+  padding:3px 9px;
+  letter-spacing:.03em;
+}
+.qstatus{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--muted-2);
+}
+.qtext{
+  font-size:21px;
+  line-height:1.5;
+  font-weight:500;
+  color:var(--text);
+  margin:0 0 26px;
+}
+.options{display:flex;flex-direction:column;gap:11px;margin-bottom:8px;}
+.opt{
+  display:flex;
+  align-items:flex-start;
+  gap:13px;
+  text-align:left;
+  width:100%;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px 16px;
+  font-size:15.5px;
+  line-height:1.45;
+  color:var(--text);
+  cursor:pointer;
+  font-family:var(--sans);
+  transition:border-color .12s ease, background .12s ease;
+}
+.opt:hover:not(.locked){border-color:var(--muted-2); background:var(--panel-2);}
+.opt .optlet{
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:13px;
+  color:var(--muted);
+  border:1px solid var(--border);
+  border-radius:4px;
+  width:22px;
+  height:22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  margin-top:1px;
+  text-transform:uppercase;
+}
+.opt.locked{cursor:default;}
+.opt.is-correct{background:var(--green-bg); border-color:var(--green-border);}
+.opt.is-correct .optlet{border-color:var(--green-border); color:var(--green);}
+.opt.is-wrong{background:var(--red-bg); border-color:var(--red-border);}
+.opt.is-wrong .optlet{border-color:var(--red-border); color:var(--red);}
+.opt .mark{margin-left:auto; font-family:var(--mono); font-weight:700; font-size:14px; padding-left:10px; flex-shrink:0;}
+.opt.is-correct .mark{color:var(--green);}
+.opt.is-wrong .mark{color:var(--red);}
+
+.feedback-line{
+  font-family:var(--mono);
+  font-size:12.5px;
+  letter-spacing:.02em;
+  padding:11px 0 0;
+  min-height:20px;
+}
+.feedback-line.correct{color:var(--green);}
+.feedback-line.wrong{color:var(--red);}
+
+.navbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:18px 32px 26px;
+  max-width:680px;
+  width:100%;
+  margin:0 auto;
+}
+.navbtn{
+  font-family:var(--mono);
+  font-size:13px;
+  letter-spacing:.04em;
+  padding:11px 20px;
+  border-radius:6px;
+  border:1px solid var(--border);
+  background:var(--panel-2);
+  color:var(--text);
+  cursor:pointer;
+  text-transform:uppercase;
+}
+.navbtn:hover:not(:disabled){border-color:var(--muted-2);}
+.navbtn:disabled{opacity:.35; cursor:default;}
+.navbtn.primary{background:var(--amber); color:#1b1306; border-color:var(--amber); font-weight:700;}
+.navbtn.primary:hover:not(:disabled){background:#f2b35a;}
+
+/* ---- Done screen ---- */
+.done{
+  width:100%;
+  max-width:560px;
+  text-align:center;
+  padding:40px 0;
+}
+.done .score{
+  font-family:var(--mono);
+  font-size:56px;
+  font-weight:700;
+  color:var(--amber);
+  margin:6px 0 4px;
+}
+.done .scoresub{color:var(--muted); margin-bottom:28px; font-size:14px;}
+.done .actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+
+/* ---- Mobile ---- */
+@media (max-width:860px){
+  .app{flex-direction:column;}
+  .sidebar{
+    width:100%;
+    border-right:none;
+    border-bottom:1px solid var(--border);
+    max-height:0;
+    overflow:hidden;
+    padding:0 16px;
+    transition:max-height .2s ease;
+  }
+  .sidebar.open{max-height:70vh; padding:16px 16px 16px;}
+  .menu-toggle{display:inline-block;}
+  .breaker-grid{grid-template-columns:repeat(8,1fr); max-height:38vh;}
+  .qwrap{padding:20px 16px 0;}
+  .navbar{padding:14px 16px 22px;}
+  .qtext{font-size:18px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <span class="eyebrow">Question panel</span>
+      <span class="partlabel">PART 2/4</span>
+    </div>
+    <div class="legend">
+      <span><i class="lg-default"></i>unanswered</span>
+      <span><i class="lg-current"></i>current</span>
+      <span><i class="lg-correct"></i>correct</span>
+      <span><i class="lg-wrong"></i>incorrect</span>
+    </div>
+    <div class="breaker-grid" id="breakerGrid"></div>
+    <div class="sidebar-foot">
+      <div class="stat-row"><span>Answered</span><b id="statAnswered">0 / 75</b></div>
+      <div class="stat-row"><span>Correct</span><b id="statCorrect">0</b></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <button class="btn-restart" id="btnRestart">Restart this part</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="menu-toggle" id="menuToggle">☰ Questions</button>
+      <div class="title">Gas Turbine Engine <b>· Self Test</b></div>
+      <div class="nav-links"><a href="part1.html">← Part 1</a> <a href="part3.html">Part 3 →</a></div>
+    </div>
+
+    <div class="qwrap" id="qwrap"></div>
+
+    <div class="navbar" id="navbar">
+      <button class="navbtn" id="btnBack">← Back</button>
+      <button class="navbtn primary" id="btnNext">Next →</button>
+    </div>
+  </main>
+
+</div>
+
+<script>
+const DATA = [{"num": 76, "q": "For a fixed throttle setting and fixed N1 speed, when the aircraft is in a dive, what happens to the engine pressure ratio (EPR)?", "a": "For a fixed throttle setting and fixed N1 speed, when the aircraft is in a dive, the engine pressure ratio (EPR) does change", "b": "For a fixed throttle setting and fixed N1 speed, when the aircraft is in a dive, the engine pressure ratio (EPR) decreases", "c": "For a fixed throttle setting and fixed N1 speed, when the aircraft is in a dive, the engine pressure ratio (EPR) increases", "correct": "b"}, {"num": 77, "q": "How are exhaust gas temperature (EGT) probes wired?", "a": "EGT probes are wired in parallel with each other", "b": "EGT probes are wired in series with each other", "c": "EGT probes are wired in series and parallel", "correct": "a"}, {"num": 78, "q": "How are the 16 strain gauges on a strain-gauge-type torque sensor used?", "a": "Of the 16 strain gauges on a strain-gauge-type torque sensor, 8 are for FADEC channel A, and 8 are for channel B", "b": "All 16 strain gauges on a strain-gauge-type torque sensor are used in a single Wheatstone bridge", "c": "Of the 16 strain gauges on a strain-gauge-type torque sensor, 8 are for output to a Wheatstone bridge, and 8 are spare", "correct": "c"}, {"num": 79, "q": "How does a tachogenerator in an RPM-indication system operate?", "a": "A tachogenerator in an RPM-indication system gives single-phase AC output", "b": "A tachogenerator in an RPM-indication system gives 3-phase AC output", "c": "A tachogenerator in an RPM-indication system requires 3-phase AC input", "correct": "b"}, {"num": 80, "q": "How does a torque sensor measure torque?", "a": "A torque sensor measures torque by measuring the twist in the gas generator shaft", "b": "A torque sensor measures torque by measuring the twist in the propeller shaft", "c": "A torque sensor measures torque by measuring the variable reluctance in a phonic wheel", "correct": "b"}, {"num": 81, "q": "If a negative torque is sensed by a torque meter, what does this indicate?", "a": "If a negative torque is sensed by a torque meter, this is an indication that the engine is in start mode and is used to control the ignition", "b": "If a negative torque is sensed by a torque meter, this is an indication of a propeller in reverse thrust mode and switches on a BETA light", "c": "If a negative torque is sensed by a torque meter, this is an indication of engine failure and could be used to auto-feather the engine", "correct": "c"}, {"num": 82, "q": "If an engine spool does not drive a gearbox, what type of speed sensor is used?", "a": "If an engine spool does not drive a gearbox, a laser system type of speed sensor is used", "b": "If an engine spool does not drive a gearbox, a variable reluctance (phonic wheel) type of speed sensor is used", "c": "If an engine spool does not drive a gearbox, a tachogenerator type of speed sensor is used", "correct": "b"}, {"num": 83, "q": "If the compressor inlet pressure (Pt2) sensor becomes blocked, what happens to the engine pressure ratio (EPR) reading?", "a": "If the compressor inlet pressure (Pt2) sensor becomes blocked, the EPR reading under-reads", "b": "If the compressor inlet pressure (Pt2) sensor becomes blocked, the EPR reading over-reads", "c": "If the compressor inlet pressure (Pt2) sensor becomes blocked, the EPR reading indicates an EPR of 1.0", "correct": "b"}, {"num": 84, "q": "In what units of measurement is engine pressure ratio (EPR) displayed?", "a": "No units are used to display EPR", "b": "EPR is displayed in pounds per square inch (PSI)", "c": "EPR is displayed in Pascals (Pa)", "correct": "a"}, {"num": 85, "q": "On a strain-gauge-type torque sensor, to what are the strain gauges attached?", "a": "The strain gauges are attached to the outer ring gear of the planetary reduction gearbox", "b": "The strain gauges are attached to the propeller shaft", "c": "The strain gauges are attached to the sun gear of the planetary reduction gearbox", "correct": "a"}, {"num": 86, "q": "Regarding temperature, where is the most critical part of a gas turbine engine?", "a": "The most critical part of a gas turbine engine is the exhaust pipe", "b": "The most critical part of a gas turbine engine is the entry to the turbine", "c": "The most critical part of a gas turbine engine is the exit of the turbine", "correct": "b"}, {"num": 87, "q": "The permanent magnet alternator (PMA), which supplies power to the electronic engine control (EEC), may also provide a signal for what else?", "a": "The PMA, which supplies the EEC, may also provide a signal for vibration monitoring", "b": "The PMA, which supplies the EEC, may also provide a signal for the HP spool speed (N3)", "c": "The PMA, which supplies the EEC, may also provide a signal for the LP spool speed (N1)", "correct": "b"}, {"num": 88, "q": "What does a modern full authority digital engine control (FADEC) engine use to transduce pressures for engine pressure ratio (EPR) calculation?", "a": "A modern FADEC engine transduces pressures for EPR calculation using bourdon tubes", "b": "A modern FADEC engine transduces pressures for EPR calculation using pressure bellows", "c": "A modern FADEC engine transduces pressures for EPR calculation using vibrating pressure transducers", "correct": "c"}, {"num": 89, "q": "What does an electronic pick-up-type torque sensor measure?", "a": "An electronic pick-up-type torque sensor measures the vibration of the power output shaft", "b": "An electronic pick-up-type torque sensor measures oil pressure in the reduction gearbox", "c": "An electronic pick-up-type torque sensor measures twist in the power output shaft", "correct": "c"}, {"num": 90, "q": "What is the purpose of a ballast resistor, usually a carbon resistor, in an exhaust gas temperature (EGT) system?", "a": "The purpose of a ballast resistor in an EGT system is to compensate for changes in temperature of the whole EGT system", "b": "The purpose of a ballast resistor in an EGT system is to protect the indicator from high voltage", "c": "The purpose of a ballast resistor in an EGT system is to damp the EGT signal in case of rapid change", "correct": "a"}, {"num": 91, "q": "What is the purpose of the compensating resistor in a thermocouple circuit?", "a": "The compensating resistor in a thermocouple circuit compensates for a different maximum allowable EGT", "b": "The compensating resistor in a thermocouple circuit compensates for different lengths of leads", "c": "The compensating resistor in a thermocouple circuit compensates for ambient temperature change", "correct": "c"}, {"num": 92, "q": "What parameter of the output of a tachogenerator is used to indicate RPM?", "a": "The frequency of the output of a tachogenerator is used to indicate RPM", "b": "The phase of the output of a tachogenerator is used to indicate RPM", "c": "The voltage of the output of a tachogenerator is used to indicate RPM", "correct": "a"}, {"num": 93, "q": "What polarity is Chromel, when used in an exhaust gas temperature (EGT) system?", "a": "Chromel used in an EGT system is positive polarity", "b": "Chromel used in an EGT system is neutral polarity", "c": "Chromel used in an EGT system is negative polarity", "correct": "a"}, {"num": 94, "q": "What pressures are used to calculate engine pressure ratio (EPR)?", "a": "Only dynamic (ram) pressures are used to calculate EPR", "b": "Only static pressures are used to calculate EPR", "c": "Total pressures are used to calculate EPR", "correct": "c"}, {"num": 95, "q": "What type of pressure do oil pressure transmitters and switches usually detect?", "a": "Oil pressure transmitters and switches usually detect ambient pressure", "b": "The transmitter detects differential pressure, and the switch detects absolute pressure", "c": "Oil pressure transmitters and switches usually detect differential pressure", "correct": "c"}, {"num": 96, "q": "Which of the following is/are component(s) of a tachogenerator-driven mechanical RPM indicator?", "a": "A synchronous motor and a drag cup are components of a tachogenerator-driven mechanical RPM indicator", "b": "A bourdon tube is a component of a tachogenerator-driven mechanical RPM indicator", "c": "A synchro position indicator is a component of a tachogenerator-driven mechanical RPM indicator", "correct": "a"}, {"num": 97, "q": "Which type of instrument display makes it easiest to monitor differences between engines?", "a": "Round-dial analogue instrument displays make it easiest to monitor differences between engines", "b": "Digital instrument displays make it easiest to monitor differences between engines", "c": "Vertical-tape analogue instrument displays make it easiest to monitor differences between engines", "correct": "c"}, {"num": 98, "q": "Which type of instrument display makes it most difficult to monitor trends (rate of change)?", "a": "It is most difficult to monitor trends on vertical-tape analogue instrument displays", "b": "It is most difficult to monitor trends on round-dial analogue instrument displays", "c": "It is most difficult to monitor trends on digital instrument displays", "correct": "c"}, {"num": 99, "q": "Why does an inductive-type RPM sensor usually have two pick-off coils?", "a": "An inductive-type RPM sensor usually has two pick-off coils for accuracy comparison", "b": "An inductive-type RPM sensor usually has two pick-off coils to double the output and increase sensitivity", "c": "An inductive-type RPM sensor usually has two pick-off coils, one for each channel of the FADEC EEC", "correct": "c"}, {"num": 100, "q": "In what condition is the nozzle when the afterburner is not in operation?", "a": "When the afterburner is not in operation, the nozzle is closed (divergent)", "b": "When the afterburner is not in operation, the nozzle is open (divergent)", "c": "When the afterburner is not in operation, the nozzle is closed (convergent)", "correct": "c"}, {"num": 101, "q": "In what environment is water injection used?", "a": "Water injection is used in hot and high-altitude environments", "b": "Water injection is used in dry, dusty environments", "c": "Water injection is only used in hot environments", "correct": "a"}, {"num": 102, "q": "To what type of engines can reheat be fitted?", "a": "Reheat can be fitted to turbojet and low-bypass turbofan", "b": "Reheat can be fitted to high-bypass turbofans and turbo-props", "c": "Reheat can only be fitted to military turbojets", "correct": "a"}, {"num": 103, "q": "What happens to the engine's propelling nozzle when the reheat is switched on?", "a": "When reheat is switched on, the engine's propelling nozzle does not change in area", "b": "When reheat is switched on, the engine's propelling nozzle closes to a smaller area", "c": "When reheat is switched on, the engine's propelling nozzle opens to a larger area", "correct": "c"}, {"num": 104, "q": "What is the maximum increase in thrust available from a reheat system?", "a": "The maximum increase in thrust available from a reheat system is 20%", "b": "The maximum increase in thrust available from a reheat system is 100%", "c": "The maximum increase in thrust available from a reheat system is 55%", "correct": "b"}, {"num": 105, "q": "What is the maximum increase in thrust available from a reheat system?", "a": "The maximum increase in thrust available from a reheat system is 20%", "b": "The maximum increase in thrust available from a reheat system is 100%", "c": "The maximum increase in thrust available from a reheat system is 55%", "correct": "b"}, {"num": 106, "q": "When is a water injection system generally used?", "a": "A water injection system is generally used during take-off", "b": "A water injection system is generally used in cold weather conditions", "c": "A water injection system is generally used when flying at high altitude", "correct": "a"}, {"num": 107, "q": "Where is the water injected into an engine fitted with a water injection system?", "a": "On an engine fitted with a water injection system, the water is only injected into the compressor. It is not injected into the turbine", "b": "On an engine fitted with a water injection system, the water is injected into the combustion chamber, and sometimes the compressor", "c": "On an engine fitted with a water injection system, the water is only injected into the turbine. It is not injected into the compressor", "correct": "b"}, {"num": 108, "q": "Which power augmentation system provides the greatest increase in power?", "a": "Reheat provides the greatest increase in power", "b": "Water injection provides the greatest increase in power", "c": "Reheat and water injection provide the same power increase", "correct": "a"}, {"num": 109, "q": "With what power augmentation system can a turbo-prop engine be fitted?", "a": "A turbo-prop engine can only be fitted with water injection", "b": "A turbo-prop engine can only be fitted with reheat", "c": "A turbo-prop engine can be fitted with neither reheat nor water injection", "correct": "a"}, {"num": 110, "q": "By what is the accessory gearbox, and the reduction gearbox driven, on a free turbine turbo-prop engine?", "a": "On a free turbine turbo-prop engine, the accessory gearbox is driven by the gas generator, and the reduction gearbox is driven by the power turbine", "b": "On a free turbine turbo-prop engine, the accessory gearbox is driven by the gas generator, and so is the reduction gearbox", "c": "On a free turbine turbo-prop engine, the accessory gearbox is driven by the power turbine, and the reduction gearbox is driven by the gas generator", "correct": "a"}, {"num": 111, "q": "In a turbo-prop aircraft during cruise flight, what does an increase in power do to the engine torque and propeller RPM?", "a": "In a turbo-prop aircraft during cruise flight, an increase in power causes the torque to increase and the propeller RPM to increase", "b": "In a turbo-prop aircraft during cruise flight, an increase in power causes the torque to remain constant and the propeller RPM to increase", "c": "In a turbo-prop aircraft during cruise flight, an increase in power causes the propeller RPM to remain constant and the torque to increase", "correct": "c"}, {"num": 112, "q": "In what position must the propeller of a free-turbine turbo-prop engine be, to start?", "a": "A free-turbine turbo-prop engine can be started with the propeller either in the feather or ground fine position", "b": "A free-turbine turbo-prop engine can only be started with the propeller in the ground fine position", "c": "A free-turbine turbo-prop engine can only be started with the propeller in the feather position", "correct": "a"}, {"num": 113, "q": "What drives an overspeed governor, as fitted to a free-turbine turbo-prop engine?", "a": "An overspeed governor fitted to a free-turbine turbo-prop engine is driven by the gas generator shaft", "b": "An overspeed governor fitted to a free-turbine turbo-prop engine is driven by the power turbine gear train", "c": "An overspeed governor fitted to a free-turbine turbo-prop engine is driven by the compressor shaft", "correct": "b"}, {"num": 114, "q": "What is the configuration if the planet gears rotate around the sun gear on a turbo-prop reduction gear?", "a": "If the planet gears rotate around the sun gear, the outer ring is rotating", "b": "If the planet gears rotate around the sun gear, there is no outer ring", "c": "If the planet gears rotate around the sun gear, the outer ring is fixed", "correct": "c"}, {"num": 115, "q": "What position must the propeller be in for engine shutdown on a free-turbine engine?", "a": "On a free-turbine engine, during shutdown, the propeller is allowed to stop in any position as it is free to rotate", "b": "On a free-turbine engine, during shutdown, the propeller is allowed to go to the feather position", "c": "On a free-turbine engine, during shutdown, the propeller is held in a fine-pitch position", "correct": "b"}, {"num": 116, "q": "What position must the propeller be in for engine shutdown, on a direct-coupled turbo-prop engine?", "a": "On a direct-coupled turbo-prop engine, the engine is shut down with the propeller held against the coarse pitch stops", "b": "On a direct-coupled turbo-prop engine, the engine is shut down with the propeller held against the low-pitch stops", "c": "On a direct-coupled turbo-prop engine, the engine is shut down with the propeller in the feather position", "correct": "b"}, {"num": 117, "q": "Which of the following actions can damage a single-shaft turbo-prop engine?", "a": "Damage can be done to a single-shaft turbo-prop engine if it is shut down with the propeller in the feather position", "b": "Damage can be done to a single-shaft turbo-prop engine if it is shut down with the propeller in the fine pitch position", "c": "Damage can be done to a single-shaft turbo-prop engine if it is started with the propeller in the fine-pitch position", "correct": "a"}, {"num": 118, "q": "Which of the following is true of a hydro-mechanical fuel control system?", "a": "In a hydro-mechanical fuel control system, during flight, the power lever applies pressure to the PCU spring", "b": "In a hydro-mechanical fuel control system, during flight, the condition lever applies pressure to the propeller control unit (PCU) spring", "c": "In a hydro-mechanical fuel control system, the constant speed range is controlled by the power lever", "correct": "b"}, {"num": 119, "q": "Which reduction gear system gives maximum reduction with the ability to transfer high torque?", "a": "An epicyclic system gives maximum reduction with the ability to transfer high torque", "b": "Helical spur gears give maximum reduction with the ability to transfer high torque", "c": "Parallel spur gears give maximum reduction with the ability to transfer high torque", "correct": "a"}, {"num": 120, "q": "How is an increase in power requirement of a helicopter engine demanded?", "a": "An increase in power requirement of a helicopter engine is demanded by a change in the cyclic control stick", "b": "An increase in the power requirement of a helicopter engine is demanded by a change in the collective control lever", "c": "An increase in power requirement of a helicopter engine is demanded by a change in both the collective control lever and the cyclic control stick", "correct": "b"}, {"num": 121, "q": "In most helicopters, what absorbs the energy generated by the gas generator?", "a": "In most helicopters, the energy generated by the gas generator is absorbed by the propeller", "b": "In most helicopters, the energy generated by the gas generator is absorbed by the HP turbine", "c": "In most helicopters, the energy generated by the gas generator is absorbed by the free-power turbine", "correct": "c"}, {"num": 122, "q": "On a turbo-shaft engine, what is a freewheeling unit's function during autorotation?", "a": "On a turbo-shaft engine, a freewheeling unit's function during autorotation is to allow the engine to be driven by the rotor", "b": "On a turbo-shaft engine, a freewheeling unit's function during autorotation is to prevent the rotor from being driven by the engine", "c": "On a turbo-shaft engine, a freewheeling unit's function during autorotation is to prevent the engine from being driven by the rotor", "correct": "c"}, {"num": 123, "q": "Power control of a helicopter engine can be done via a hand throttle (twist grip), and what else?", "a": "Power control of a helicopter engine can be done via a hand throttle independent from the collective lever and cyclic stick", "b": "Power control of a helicopter engine can be done via a hand throttle combined with the collective lever", "c": "Power control of a helicopter engine can be done via a hand throttle combined with the cyclic stick", "correct": "b"}, {"num": 124, "q": "What accommodates a helicopter's angular misalignment between the engine and main gearbox?", "a": "On a helicopter, angular misalignment between the engine and the main gearbox is accommodated by spherical bearings", "b": "On a helicopter, angular misalignment between the engine and the main gearbox is accommodated by a disc coupling", "c": "On a helicopter, angular misalignment between the engine and the main gearbox is accommodated by rubber engine mounts", "correct": "b"}, {"num": 125, "q": "What component allows a helicopter rotor to freewheel?", "a": "A sprag clutch between the gearbox and rotor head allows a helicopter rotor to freewheel", "b": "A reduction gear between the drive shaft and rotor head allows a helicopter rotor to freewheel", "c": "A slipping plate clutch, used in the event of engine failure, allows a helicopter rotor to freewheel", "correct": "a"}, {"num": 126, "q": "What is the purpose of flexible couplings in helicopter drive shafts?", "a": "Flexible couplings in helicopter drive shafts accommodate thermal expansion when it gets hot", "b": "Flexible couplings in helicopter drive shafts correct for drive shaft misalignment and isolate vibration", "c": "Flexible couplings in helicopter drive shafts correct for varying tensile and compressive loadings", "correct": "b"}, {"num": 127, "q": "Which of the following is a configuration of turbo-shaft engine?", "a": "A turbo-shaft engine has a free power turbine which is not connected to the compressor", "b": "A turbo-shaft engine has a gas generator shaft which drives a helicopter rotor", "c": "A turbo-shaft engine has a mechanical connection between the compressor and the free-power turbine", "correct": "a"}, {"num": 128, "q": "Why does a turbo-shaft engine on a helicopter often use a compound (combination) compressor?", "a": "A turbo-shaft engine on a helicopter often uses a compound compressor because it is better at constant speed", "b": "A turbo-shaft engine on a helicopter often uses a compound compressor because it provides for a shorter engine", "c": "A turbo-shaft engine on a helicopter often uses a compound compressor because it has a higher efficiency than any other type", "correct": "b"}, {"num": 129, "q": "How does a turbo-prop aircraft in 'hotel mode' run?", "a": "A turbo-prop aircraft in 'hotel mode' runs with the flight engines shut down and the APU running", "b": "A turbo-prop aircraft in 'hotel mode' runs with one flight engine shut down and the other engine running", "c": "A turbo-prop aircraft in 'hotel mode' runs with both flight engines running", "correct": "b"}, {"num": 130, "q": "What does the shaft to the load compressor of an APU also drive?", "a": "The shaft to the load compressor also drives the low-pressure turbine", "b": "The shaft to the load compressor also drives the inlet door actuator", "c": "The shaft to the load compressor also drives the accessory gearbox", "correct": "c"}, {"num": 131, "q": "What is the function of an APU plenum chamber?", "a": "An APU plenum chamber ensures that exhaust gas is ejected clear of the airframe", "b": "An APU plenum chamber collects and cools bleed air", "c": "An APU plenum chamber collects intake air before the air enters the compressor", "correct": "c"}, {"num": 132, "q": "What is the purpose of the surge control valve on an APU?", "a": "The BLEED control valve prevents a power compressor surge", "b": "The surge control valve provides air supply from the APU in surge", "c": "The surge control valve prevents a load compressor surge", "correct": "c"}, {"num": 133, "q": "When an APU control is selected to \"SHUTDOWN\", why does it continue running for up to a minute afterwards?", "a": "An APU set to \"SHUTDOWN\" continues running for up to a minute to allow the unit to cool in an off-load condition", "b": "An APU set to \"SHUTDOWN\" continues running for up to a minute to ensure that services that are still being used can be shut down before losing APU air", "c": "An APU set to \"SHUTDOWN\" continues running for up to a minute because it is carrying out a BITE check and recording defects in the ECB", "correct": "a"}, {"num": 134, "q": "When selecting the APU's start switch, when does the APU start to rotate?", "a": "The APU starts to rotate when the intake door is fully closed", "b": "The APU starts to rotate when the intake door is fully open", "c": "The APU starts to rotate immediately after the BITE check has finished", "correct": "b"}, {"num": 135, "q": "Where are emergency shutdown switches for the APU fire system normally located?", "a": "The emergency shutdown switches for the APU fire system are normally adjacent to the APU bay", "b": "The emergency shutdown switches for the APU fire system are normally on the flight deck", "c": "The emergency shutdown switches for the APU fire system are normally on the nose landing gear leg", "correct": "c"}, {"num": 136, "q": "Why does an APU usually have 2 compressors?", "a": "An APU usually has 2 compressors so that in the event of one failing, the other can provide sufficient air for all purposes", "b": "An APU usually has 2 compressors; one to provide service air and one to create the gas pressure for the turbine", "c": "An APU usually has 2 compressors so that shared between them, there is enough for service air and the turbine", "correct": "b"}, {"num": 137, "q": "What happens to fuel drained into an ecology drain tank during flight?", "a": "Fuel which is drained into an ecology drain tank during flight is emptied manually after each flight", "b": "Fuel which is drained into an ecology drain tank during flight is emptied automatically on the next engine run", "c": "Fuel which is drained into an ecology drain tank during flight is emptied overboard during flight", "correct": "b"}, {"num": 138, "q": "What happens to fuel that drains into a controlled drain?", "a": "Fuel that drains into a controlled drain is ejected overboard after landing", "b": "Fuel that drains into a controlled drain is ejected overboard during flight", "c": "Fuel that drains into a controlled drain is reclaimed and burned", "correct": "c"}, {"num": 139, "q": "What is a 'dry drain'?", "a": "A 'dry drain' is one that only drains water when it rains", "b": "A 'dry drain' is one that only leaks at a specific time, e.g. on engine shutdown", "c": "A 'dry drain' is one that, if leaking, may be an indicator of a defective component", "correct": "c"}, {"num": 140, "q": "What is the purpose of a fuse pin?", "a": "A fuse pin is used to allow a quick engine change (QEC)", "b": "A fuse pin is used to allow easy opening of the engine cowling", "c": "A fuse pin is used to allow the engine to break from the wing in the event of a crash", "correct": "c"}, {"num": 141, "q": "What is the purpose of the compressor casing abradable linings?", "a": "Compressor casing abradable linings are to wear down compressor blade tips to ensure minimum blade tip clearance", "b": "Compressor casing abradable linings are to maintain minimum rotor tip clearance", "c": "Compressor casing abradable linings are to minimise casing wear on engine installation", "correct": "b"}, {"num": 142, "q": "Where might a jury strut be required to be fitted to the engine/aircraft?", "a": "A jury strut may be required to be fitted to both the engine and the aircraft after engine removal", "b": "A jury strut may be required to be fitted to the engine after engine removal", "c": "A jury strut may be required to be fitted to the aircraft after engine removal", "correct": "c"}, {"num": 143, "q": "Which engine mounting system normally requires a torque compensator?", "a": "A torque compensator is normally required on the mounting system of a pure turbojet engine", "b": "A torque compensator is normally required on the mounting system of a turbofan engine", "c": "A torque compensator is normally required on the mounting system of a turbo-prop engine", "correct": "c"}, {"num": 144, "q": "Zone 2 of an engine nacelle houses which components?", "a": "Zone 2 of an engine nacelle houses all ancillary components, such as the hydraulic pump, fuel pump and starter", "b": "Zone 2 of an engine nacelle houses the combustion section, turbine and exhaust", "c": "Zone 2 of an engine nacelle houses the fan, compressor and combustion section", "correct": "b"}, {"num": 145, "q": "As forward speed increases, the intake design can create intake momentum drag. What effect does this have?", "a": "Induced intake momentum drag causes the thrust of the engine to increase", "b": "Induced intake momentum drag has no effect on the thrust of the engine", "c": "Induced intake momentum drag causes the thrust of the engine to decrease", "correct": "c"}, {"num": 146, "q": "Assuming fixed airspeed, altitude and power lever position and a non-flat-rated engine, how does decreasing outside air temperature (OAT) affect the engine's ability to produce thrust?", "a": "With decreasing OAT, the engine will produce the same amount of thrust", "b": "With decreasing OAT, the engine produces more thrust", "c": "With decreasing OAT, the engine will produce less thrust", "correct": "b"}, {"num": 147, "q": "Assuming fixed OAT, altitude and power lever position, how does increasing airspeed affect the engine's ability to produce thrust?", "a": "Increasing airspeed increases thrust from a standstill and to maximum operating speed", "b": "Increasing airspeed decreases thrust until approximately M0.4, then it increases thrust", "c": "Increasing airspeed produces the same thrust from a standstill and to maximum operating speed", "correct": "b"}, {"num": 148, "q": "For any given jet engine exhaust velocity (Vf), what happens to the propulsive efficiency if the aircraft velocity (Vi) increases?", "a": "At a set jet engine Vf, if the Vi increases, the propulsive efficiency increases", "b": "At a set jet engine Vf, if the Vi increases, the propulsive efficiency decreases", "c": "At a set jet engine Vf, if the Vi increases, the propulsive efficiency does not change", "correct": "a"}, {"num": 149, "q": "How does an increased compressor pressure ratio (CPR) affect specific fuel consumption (SFC)?", "a": "An increased CPR results in a decrease in SFC", "b": "An increased CPR results in no effect on SFC", "c": "An increased CPR results in an increase in SFC", "correct": "a"}, {"num": 150, "q": "How does high air humidity affect gas-turbine engine performance?", "a": "High air humidity increases gas-turbine engine performance", "b": "High air humidity does not affect gas-turbine engine performance at all", "c": "High air humidity decreases gas-turbine engine performance slightly", "correct": "c"}];
+window.DATA = DATA; // exposed for QA/testing purposes; no functional effect
+const PART_IDX = 2;
+const TOTAL = DATA.length;
+
+const answers = {}; // num -> {sel:'a'|'b'|'c', ok:bool}
+let cur = 0; // index into DATA
+let done = false;
+
+const els = {
+  grid: document.getElementById('breakerGrid'),
+  qwrap: document.getElementById('qwrap'),
+  navbar: document.getElementById('navbar'),
+  btnBack: document.getElementById('btnBack'),
+  btnNext: document.getElementById('btnNext'),
+  btnRestart: document.getElementById('btnRestart'),
+  statAnswered: document.getElementById('statAnswered'),
+  statCorrect: document.getElementById('statCorrect'),
+  progressFill: document.getElementById('progressFill'),
+  sidebar: document.getElementById('sidebar'),
+  menuToggle: document.getElementById('menuToggle'),
+};
+
+function buildGrid(){
+  els.grid.innerHTML = '';
+  DATA.forEach((q, i) => {
+    const b = document.createElement('div');
+    b.className = 'breaker';
+    b.textContent = q.num;
+    b.dataset.idx = i;
+    b.addEventListener('click', () => { done = false; cur = i; render(); closeMobileSidebar(); });
+    els.grid.appendChild(b);
+  });
+}
+
+function refreshGrid(){
+  const tiles = els.grid.children;
+  for (let i=0;i<tiles.length;i++){
+    const t = tiles[i];
+    t.classList.remove('current','correct','wrong');
+    const a = answers[DATA[i].num];
+    if (a) t.classList.add(a.ok ? 'correct' : 'wrong');
+    if (i===cur && !done) t.classList.add('current');
+  }
+}
+
+function refreshStats(){
+  const answeredCount = Object.keys(answers).length;
+  const correctCount = Object.values(answers).filter(a=>a.ok).length;
+  els.statAnswered.textContent = answeredCount + ' / ' + TOTAL;
+  els.statCorrect.textContent = correctCount;
+  els.progressFill.style.width = (answeredCount/TOTAL*100) + '%';
+}
+
+function letterMark(letter){ return letter.toUpperCase(); }
+
+function renderQuestion(){
+  const q = DATA[cur];
+  const a = answers[q.num];
+  const answered = !!a;
+
+  let html = '';
+  html += '<div class="qcard">';
+  html += '<div class="qmeta"><span class="qnum-badge">Q' + q.num + '</span>';
+  html += '<span class="qstatus">' + (answered ? (a.ok ? 'Correct' : 'Incorrect') : 'Not answered yet') + '</span></div>';
+  html += '<p class="qtext">' + escapeHtml(q.q) + '</p>';
+  html += '<div class="options">';
+  ['a','b','c'].forEach(letter => {
+    let cls = 'opt';
+    let mark = '';
+    if (answered){
+      cls += ' locked';
+      if (letter === q.correct){ cls += ' is-correct'; mark = '✓'; }
+      else if (letter === a.sel){ cls += ' is-wrong'; mark = '✗'; }
+    }
+    html += '<button class="' + cls + '" data-letter="' + letter + '" ' + (answered ? 'disabled' : '') + '>';
+    html += '<span class="optlet">' + letterMark(letter) + '</span>';
+    html += '<span>' + escapeHtml(q[letter]) + '</span>';
+    if (mark) html += '<span class="mark">' + mark + '</span>';
+    html += '</button>';
+  });
+  html += '</div>';
+
+  let fbHtml = '';
+  if (answered){
+    if (a.ok){
+      fbHtml = '<div class="feedback-line correct">✓ Correct.</div>';
+    } else {
+      fbHtml = '<div class="feedback-line wrong">✗ Incorrect — correct answer is ' + letterMark(q.correct) + '.</div>';
+    }
+  }
+  html += fbHtml;
+  html += '</div>';
+
+  els.qwrap.innerHTML = html;
+
+  if (!answered){
+    els.qwrap.querySelectorAll('.opt').forEach(btn => {
+      btn.addEventListener('click', () => selectAnswer(q, btn.dataset.letter));
+    });
+  }
+}
+
+function selectAnswer(q, letter){
+  if (answers[q.num]) return;
+  answers[q.num] = { sel: letter, ok: letter === q.correct };
+  refreshStats();
+  refreshGrid();
+  renderQuestion();
+}
+
+function renderDone(){
+  const answeredCount = Object.keys(answers).length;
+  const correctCount = Object.values(answers).filter(a=>a.ok).length;
+  const pct = TOTAL ? Math.round(correctCount/TOTAL*100) : 0;
+  let html = '<div class="done">';
+  html += '<div class="qstatus">PART 2 COMPLETE</div>';
+  html += '<div class="score">' + correctCount + ' / ' + TOTAL + '</div>';
+  html += '<div class="scoresub">' + pct + '% correct · ' + answeredCount + ' of ' + TOTAL + ' answered</div>';
+  html += '<div class="actions">';
+  html += '<button class="navbtn" id="btnReview">Review questions</button>';
+  html += '<button class="navbtn primary" id="btnRestart2">Restart this part</button>';
+  html += '</div></div>';
+  els.qwrap.innerHTML = html;
+  document.getElementById('btnReview').addEventListener('click', () => { done=false; cur = firstUnansweredOrZero(); render(); });
+  document.getElementById('btnRestart2').addEventListener('click', restart);
+}
+
+function firstUnansweredOrZero(){
+  for (let i=0;i<DATA.length;i++){ if(!answers[DATA[i].num]) return i; }
+  return 0;
+}
+
+function render(){
+  if (done){
+    renderDone();
+    els.navbar.style.display = 'none';
+  } else {
+    renderQuestion();
+    els.navbar.style.display = 'flex';
+    els.btnBack.disabled = (cur === 0);
+    els.btnNext.textContent = (cur === DATA.length - 1) ? 'Finish →' : 'Next →';
+  }
+  refreshGrid();
+  refreshStats();
+  els.qwrap.scrollTop = 0;
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+els.btnBack.addEventListener('click', () => { if (cur>0){ cur--; render(); } });
+els.btnNext.addEventListener('click', () => {
+  if (cur < DATA.length - 1){ cur++; render(); }
+  else { done = true; render(); }
+});
+
+function restart(){
+  for (const k in answers) delete answers[k];
+  cur = 0; done = false;
+  render();
+}
+els.btnRestart.addEventListener('click', () => {
+  if (Object.keys(answers).length === 0 || confirm('Clear all your answers for this part and start over?')) restart();
+});
+
+els.menuToggle.addEventListener('click', () => els.sidebar.classList.toggle('open'));
+function closeMobileSidebar(){ if (window.innerWidth <= 860) els.sidebar.classList.remove('open'); }
+
+function initApp(){
+  try {
+    buildGrid();
+    render();
+  } catch (e) {
+    document.body.innerHTML = '<div style="color:#e0566b;background:#14171c;padding:24px;font-family:monospace;white-space:pre-wrap;">Failed to load quiz: ' + (e && e.message ? e.message : e) + '</div>';
+  }
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+</script>
+</body>
+</html>

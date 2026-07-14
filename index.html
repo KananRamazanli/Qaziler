@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Gas Turbine Engine — Module 15 Self-Test</title>
+<style>
+:root{
+  --bg:#14171c;
+  --panel:#1b1f26;
+  --panel-2:#20252d;
+  --border:#2b313b;
+  --text:#e9e7e2;
+  --muted:#8b919c;
+  --amber:#e8a33d;
+  --amber-dim:#7a5a26;
+  --red:#e8613d;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  min-height:100vh; min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+}
+.wrap{ max-width:520px; width:100%; }
+.eyebrow{
+  font-family:var(--mono); font-size:12px; letter-spacing:0.12em;
+  color:var(--muted); text-transform:uppercase; margin-bottom:8px;
+}
+h1{ font-size:26px; margin:0 0 6px; font-weight:600; }
+.sub{ color:var(--muted); font-size:14px; margin-bottom:28px; }
+.cards{ display:flex; flex-direction:column; gap:12px; }
+.card{
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--panel); border:1px solid var(--border); border-radius:10px;
+  padding:18px 20px; text-decoration:none; color:var(--text);
+  transition:border-color .12s ease, background .12s ease;
+}
+.card:hover{ border-color:var(--amber-dim); background:var(--panel-2); }
+.card .left{ display:flex; flex-direction:column; gap:4px; }
+.card .part{ font-family:var(--mono); font-size:11px; color:var(--amber); letter-spacing:.05em; text-transform:uppercase; }
+.card .range{ font-size:16px; font-weight:600; }
+.card .arrow{ font-family:var(--mono); color:var(--muted); font-size:18px; }
+.foot{ margin-top:28px; font-size:12px; color:var(--muted); text-align:center; }
+
+/* Gate */
+#gate{
+  display:flex; align-items:center; justify-content:center;
+  min-height:100vh; min-height:100dvh; width:100%; padding:24px;
+}
+#gate .box{ max-width:360px; width:100%; text-align:center; }
+#gate input{
+  width:100%; background:var(--panel); border:1px solid var(--border);
+  color:var(--text); font-family:var(--mono); font-size:16px;
+  padding:14px 16px; border-radius:10px; margin-top:20px; outline:none;
+  text-align:center; letter-spacing:.05em;
+}
+#gate input:focus{ border-color:var(--amber-dim); }
+#gate button{
+  width:100%; background:var(--amber); border:none; color:#14171c;
+  font-family:var(--sans); font-weight:600; font-size:15px;
+  padding:14px 16px; border-radius:10px; margin-top:12px; cursor:pointer;
+}
+#gate button:hover{ opacity:.9; }
+#gate .err{ color:var(--red); font-size:13px; margin-top:12px; min-height:16px; font-family:var(--mono); }
+#content{ display:none; }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <div class="eyebrow">EASA Part-66 · Module 15</div>
+    <h1>Access Required</h1>
+    <div class="sub">Enter the password to open the self-test.</div>
+    <input type="password" id="pw" placeholder="Password" autocomplete="off">
+    <button id="submitBtn">Unlock</button>
+    <div class="err" id="err"></div>
+  </div>
+</div>
+
+<div id="content">
+  <div class="wrap">
+    <div class="eyebrow">EASA Part-66 · Module 15</div>
+    <h1>Gas Turbine Engine — Self Test</h1>
+    <div class="sub">303 questions across 4 parts. Instant feedback, no auto-advance, jump to any question.</div>
+    <div class="cards">
+      <a class="card" href="part1.html">
+        <div class="left"><span class="part">Part 1 of 4</span><span class="range">Questions 1 – 75</span></div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card" href="part2.html">
+        <div class="left"><span class="part">Part 2 of 4</span><span class="range">Questions 76 – 150</span></div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card" href="part3.html">
+        <div class="left"><span class="part">Part 3 of 4</span><span class="range">Questions 151 – 225</span></div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card" href="part4.html">
+        <div class="left"><span class="part">Part 4 of 4</span><span class="range">Questions 226 – 303</span></div>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+    <div class="foot">Works offline once loaded once. Bookmark this page for quick access.</div>
+  </div>
+</div>
+
+<script>
+// SHA-256 of the correct password. The plain password is never stored here.
+const CORRECT_HASH = "25751174feb0ad2a02bc8ae4181c80cae3244c2b064797b9aa00ba728e02f7b3";
+const SESSION_KEY = "gt15_unlocked";
+
+async function sha256(text){
+  const enc = new TextEncoder().encode(text);
+  const buf = await crypto.subtle.digest("SHA-256", enc);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join("");
+}
+
+function showContent(){
+  document.getElementById("gate").style.display = "none";
+  document.getElementById("content").style.display = "block";
+}
+
+async function tryUnlock(){
+  const val = document.getElementById("pw").value;
+  const hash = await sha256(val);
+  if (hash === CORRECT_HASH){
+    sessionStorage.setItem(SESSION_KEY, "1");
+    showContent();
+  } else {
+    document.getElementById("err").textContent = "Incorrect password.";
+    document.getElementById("pw").value = "";
+  }
+}
+
+document.getElementById("submitBtn").addEventListener("click", tryUnlock);
+document.getElementById("pw").addEventListener("keydown", function(e){
+  if (e.key === "Enter") tryUnlock();
+});
+
+// If already unlocked earlier in this tab session, skip the gate
+if (sessionStorage.getItem(SESSION_KEY) === "1"){
+  showContent();
+}
+</script>
+
+</body>
+</html>

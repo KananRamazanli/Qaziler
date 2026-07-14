@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Gas Turbine Engine — Self Test · Part 4 of 4 (Q226–303)</title>
+<style>
+:root{
+  --bg:#14171c;
+  --panel:#1b1f26;
+  --panel-2:#20252d;
+  --border:#2b313b;
+  --border-soft:#252b33;
+  --text:#e9e7e2;
+  --muted:#8b919c;
+  --muted-2:#5d636e;
+  --amber:#e8a33d;
+  --amber-dim:#7a5a26;
+  --green:#3fb37f;
+  --green-bg:rgba(63,179,127,0.14);
+  --green-border:#3fb37f;
+  --red:#e0566b;
+  --red-bg:rgba(224,86,107,0.14);
+  --red-border:#e0566b;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  min-height:100vh; min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--amber);}
+
+/* ---- App shell ---- */
+.app{
+  display:flex;
+  min-height:100vh; min-height:100dvh;
+  max-width:1280px;
+  margin:0 auto;
+}
+
+/* ---- Sidebar: breaker panel ---- */
+.sidebar{
+  width:300px;
+  flex-shrink:0;
+  background:var(--panel);
+  border-right:1px solid var(--border);
+  padding:20px 16px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.sidebar-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  padding:0 2px 10px;
+  border-bottom:1px solid var(--border-soft);
+}
+.sidebar-head .eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.12em;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+.sidebar-head .partlabel{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--amber);
+  font-weight:600;
+}
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 14px;
+  font-size:11px;
+  color:var(--muted);
+  padding:0 2px;
+}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block;border:1px solid var(--border);}
+.legend i.lg-default{background:var(--panel-2);}
+.legend i.lg-correct{background:var(--green);border-color:var(--green);}
+.legend i.lg-wrong{background:var(--red);border-color:var(--red);}
+.legend i.lg-current{background:transparent;border-color:var(--amber);}
+
+.breaker-grid{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:7px;
+  overflow-y:auto;
+  padding:2px 2px 8px;
+  flex:1;
+}
+.breaker{
+  position:relative;
+  aspect-ratio:1/1;
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  border-radius:4px;
+  color:var(--muted);
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:background .12s ease, border-color .12s ease, color .12s ease, transform .08s ease;
+  user-select:none;
+}
+.breaker:hover{border-color:var(--muted-2); color:var(--text);}
+.breaker:active{transform:scale(0.93);}
+.breaker.current{border-color:var(--amber); color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset;}
+.breaker.correct{background:var(--green-bg); border-color:var(--green-border); color:var(--green);}
+.breaker.wrong{background:var(--red-bg); border-color:var(--red-border); color:var(--red);}
+.breaker.current.correct{box-shadow:0 0 0 1px var(--green-border) inset;}
+.breaker.current.wrong{box-shadow:0 0 0 1px var(--red-border) inset;}
+
+.sidebar-foot{
+  border-top:1px solid var(--border-soft);
+  padding-top:12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.stat-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);}
+.stat-row b{color:var(--text);font-family:var(--mono);}
+.progress-track{height:5px;border-radius:3px;background:var(--panel-2);overflow:hidden;border:1px solid var(--border-soft);}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--amber-dim),var(--amber));width:0%;transition:width .25s ease;}
+.btn-restart{
+  margin-top:4px;
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--muted);
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.04em;
+  padding:8px 10px;
+  border-radius:4px;
+  cursor:pointer;
+  text-transform:uppercase;
+}
+.btn-restart:hover{border-color:var(--red-border); color:var(--red);}
+
+/* ---- Main panel ---- */
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:18px 28px;
+  border-bottom:1px solid var(--border);
+}
+.topbar .title{
+  font-size:13px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-family:var(--mono);
+}
+.topbar .title b{color:var(--text);}
+.menu-toggle{
+  display:none;
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  color:var(--text);
+  border-radius:4px;
+  padding:7px 10px;
+  font-family:var(--mono);
+  font-size:12px;
+  cursor:pointer;
+}
+.nav-links{font-size:12px;color:var(--muted);font-family:var(--mono);}
+.nav-links a{margin-left:14px;text-decoration:none;}
+.nav-links a:hover{text-decoration:underline;}
+
+.qwrap{
+  flex:1;
+  padding:28px 32px 0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  overflow-y:auto;
+}
+.qcard{
+  width:100%;
+  max-width:680px;
+}
+.qmeta{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:14px;
+}
+.qnum-badge{
+  font-family:var(--mono);
+  font-size:12px;
+  font-weight:700;
+  color:var(--amber);
+  border:1px solid var(--amber-dim);
+  border-radius:4px;
+  padding:3px 9px;
+  letter-spacing:.03em;
+}
+.qstatus{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--muted-2);
+}
+.qtext{
+  font-size:21px;
+  line-height:1.5;
+  font-weight:500;
+  color:var(--text);
+  margin:0 0 26px;
+}
+.options{display:flex;flex-direction:column;gap:11px;margin-bottom:8px;}
+.opt{
+  display:flex;
+  align-items:flex-start;
+  gap:13px;
+  text-align:left;
+  width:100%;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px 16px;
+  font-size:15.5px;
+  line-height:1.45;
+  color:var(--text);
+  cursor:pointer;
+  font-family:var(--sans);
+  transition:border-color .12s ease, background .12s ease;
+}
+.opt:hover:not(.locked){border-color:var(--muted-2); background:var(--panel-2);}
+.opt .optlet{
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:13px;
+  color:var(--muted);
+  border:1px solid var(--border);
+  border-radius:4px;
+  width:22px;
+  height:22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  margin-top:1px;
+  text-transform:uppercase;
+}
+.opt.locked{cursor:default;}
+.opt.is-correct{background:var(--green-bg); border-color:var(--green-border);}
+.opt.is-correct .optlet{border-color:var(--green-border); color:var(--green);}
+.opt.is-wrong{background:var(--red-bg); border-color:var(--red-border);}
+.opt.is-wrong .optlet{border-color:var(--red-border); color:var(--red);}
+.opt .mark{margin-left:auto; font-family:var(--mono); font-weight:700; font-size:14px; padding-left:10px; flex-shrink:0;}
+.opt.is-correct .mark{color:var(--green);}
+.opt.is-wrong .mark{color:var(--red);}
+
+.feedback-line{
+  font-family:var(--mono);
+  font-size:12.5px;
+  letter-spacing:.02em;
+  padding:11px 0 0;
+  min-height:20px;
+}
+.feedback-line.correct{color:var(--green);}
+.feedback-line.wrong{color:var(--red);}
+
+.navbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:18px 32px 26px;
+  max-width:680px;
+  width:100%;
+  margin:0 auto;
+}
+.navbtn{
+  font-family:var(--mono);
+  font-size:13px;
+  letter-spacing:.04em;
+  padding:11px 20px;
+  border-radius:6px;
+  border:1px solid var(--border);
+  background:var(--panel-2);
+  color:var(--text);
+  cursor:pointer;
+  text-transform:uppercase;
+}
+.navbtn:hover:not(:disabled){border-color:var(--muted-2);}
+.navbtn:disabled{opacity:.35; cursor:default;}
+.navbtn.primary{background:var(--amber); color:#1b1306; border-color:var(--amber); font-weight:700;}
+.navbtn.primary:hover:not(:disabled){background:#f2b35a;}
+
+/* ---- Done screen ---- */
+.done{
+  width:100%;
+  max-width:560px;
+  text-align:center;
+  padding:40px 0;
+}
+.done .score{
+  font-family:var(--mono);
+  font-size:56px;
+  font-weight:700;
+  color:var(--amber);
+  margin:6px 0 4px;
+}
+.done .scoresub{color:var(--muted); margin-bottom:28px; font-size:14px;}
+.done .actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+
+/* ---- Mobile ---- */
+@media (max-width:860px){
+  .app{flex-direction:column;}
+  .sidebar{
+    width:100%;
+    border-right:none;
+    border-bottom:1px solid var(--border);
+    max-height:0;
+    overflow:hidden;
+    padding:0 16px;
+    transition:max-height .2s ease;
+  }
+  .sidebar.open{max-height:70vh; padding:16px 16px 16px;}
+  .menu-toggle{display:inline-block;}
+  .breaker-grid{grid-template-columns:repeat(8,1fr); max-height:38vh;}
+  .qwrap{padding:20px 16px 0;}
+  .navbar{padding:14px 16px 22px;}
+  .qtext{font-size:18px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <span class="eyebrow">Question panel</span>
+      <span class="partlabel">PART 4/4</span>
+    </div>
+    <div class="legend">
+      <span><i class="lg-default"></i>unanswered</span>
+      <span><i class="lg-current"></i>current</span>
+      <span><i class="lg-correct"></i>correct</span>
+      <span><i class="lg-wrong"></i>incorrect</span>
+    </div>
+    <div class="breaker-grid" id="breakerGrid"></div>
+    <div class="sidebar-foot">
+      <div class="stat-row"><span>Answered</span><b id="statAnswered">0 / 78</b></div>
+      <div class="stat-row"><span>Correct</span><b id="statCorrect">0</b></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <button class="btn-restart" id="btnRestart">Restart this part</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="menu-toggle" id="menuToggle">☰ Questions</button>
+      <div class="title">Gas Turbine Engine <b>· Self Test</b></div>
+      <div class="nav-links"><a href="part3.html">← Part 3</a> </div>
+    </div>
+
+    <div class="qwrap" id="qwrap"></div>
+
+    <div class="navbar" id="navbar">
+      <button class="navbtn" id="btnBack">← Back</button>
+      <button class="navbtn primary" id="btnNext">Next →</button>
+    </div>
+  </main>
+
+</div>
+
+<script>
+const DATA = [{"num": 226, "q": "What maximises the efficiency of a centrifugal compressor?", "a": "The impeller must turn as fast as possible to maximise the efficiency of a centrifugal compressor", "b": "A small clearance is required between the impeller and shroud to maximise the efficiency of a centrifugal compressor", "c": "A large clearance is required between the impeller and shroud to maximise the efficiency of a centrifugal compressor", "correct": "b"}, {"num": 227, "q": "What profile of airflow path do stator vanes form?", "a": "Stator vanes form a divergent airflow path", "b": "Stator vanes form a convergent airflow path", "c": "Stator vanes form a parallel airflow path", "correct": "a"}, {"num": 228, "q": "When are variable stator vanes (VSV) and variable inlet guide vanes (VIGV) open?", "a": "VSV and VIGV are open at high RPM and closed at the design point", "b": "VSV and VIGV are open at low RPM and closed at the design point", "c": "VSV and VIGV are open at the design point and closed at low RPM", "correct": "c"}, {"num": 229, "q": "When the compressor inlet temperature (CIT) is cold, what happens to variable inlet guide vane (VIGV) movement?", "a": "When the CIT is cold, VIGV movement starts at a higher RPM", "b": "When the CIT is cold, VIGV movement starts at a lower RPM", "c": "When the CIT is cold, VIGV movement is not affected", "correct": "b"}, {"num": 230, "q": "Where does pressure rise in a centrifugal compressor?", "a": "Pressure only rises in the impeller in a centrifugal compressor", "b": "Pressure only rises in the diffuser in a centrifugal compressor", "c": "Pressure rises in the impeller and diffuser in a centrifugal compressor", "correct": "c"}, {"num": 231, "q": "Which of the following is not a symptom of surge?", "a": "Fluctuating RPM and high EGT are not a symptom of surge", "b": "Long-term vibration is not a symptom of surge", "c": "Loud rumbles and bangs are not a symptom of surge", "correct": "b"}, {"num": 232, "q": "Which of these conditions is most likely to cause compressor stall or surge?", "a": "High compression ratio and low mass flow are most likely to cause compressor stall or surge", "b": "Low compression ratio and low mass flow are most likely to cause compressor stall or surge", "c": "Low compression ratio and high mass flow are most likely to cause compressor stall or surge", "correct": "a"}, {"num": 233, "q": "Why are compressor blades twisted or staggered?", "a": "Compressor blades are twisted or staggered to provide increased strength and resistance to creep", "b": "Compressor blades are twisted or staggered so all parts of the blade do the same amount of work", "c": "Compressor blades are twisted or staggered to reduce vibration at high engine speed", "correct": "b"}, {"num": 234, "q": "As air mass flow through the combustion section increases, how important is the correct air/fuel ratio?", "a": "As air mass flow through the combustion section increases, the correct air/fuel ratio is less critical", "b": "As air mass flow through the combustion section increases, the correct air/fuel ratio is more critical", "c": "As air mass flow through the combustion section increases, the correct air/fuel ratio is not affected", "correct": "b"}, {"num": 235, "q": "During the combustion process, what happens to the axial velocity of the gas in the combustion chamber?", "a": "During the combustion process, the axial velocity of the gas decreases greatly", "b": "During the combustion process, the axial velocity of the gas increases greatly", "c": "During the combustion process, the axial velocity of the gas remains approximately constant", "correct": "c"}, {"num": 236, "q": "For what purpose are corrugations in the metal construction of a combustion chamber liner?", "a": "The corrugations in the metal construction of a combustion chamber liner are to deflect the airflow to form a toroidal vortex", "b": "The corrugations in the metal construction of a combustion chamber liner are to allow for thermal expansion", "c": "The corrugations in the metal construction of a combustion chamber liner are to assist cooling", "correct": "c"}, {"num": 237, "q": "For what purpose is a coating of magnesium zirconate sometimes provided on the inside of a combustion chamber?", "a": "The coating of magnesium zirconate on the inside of a combustion chamber protects the combustion liner from excessive heat", "b": "The coating of magnesium zirconate on the inside of a combustion chamber helps prevent corrosion", "c": "The coating of magnesium zirconate on the inside of a combustion chamber helps prevent carbon formation", "correct": "c"}, {"num": 238, "q": "How many degrees does the gas flow turn in a reverse-flow combustion chamber?", "a": "In a reverse-flow combustion chamber, the gas flow turns 180°", "b": "In a reverse-flow combustion chamber, the gas flow turns 270°", "c": "In a reverse-flow combustion chamber, the gas flow turns 90°", "correct": "a"}, {"num": 239, "q": "How much of the airflow passing through the combustion section is used in the combustion process?", "a": "75% of the airflow passing through the combustion section is used in the combustion process", "b": "100% of the airflow passing through the combustion section is used in the combustion process", "c": "20% of the airflow passing through the combustion section is used in the combustion process", "correct": "c"}, {"num": 240, "q": "In a combustion chamber, what does the 'toroidal vortex' do?", "a": "The toroidal vortex anchors the flame and prevents it from blowing out, and helps to mix the fuel with the air", "b": "The toroidal vortex cools the flame so it does not cause heat damage to the turbine section", "c": "The toroidal vortex causes a drop in pressure at the front of the combustion chamber to help draw in fuel", "correct": "c"}, {"num": 241, "q": "Primary combustion in the combustion chamber typically takes place around what temperature?", "a": "Primary combustion typically takes place around 1,000°C", "b": "Primary combustion typically takes place around 5,000°C", "c": "Primary combustion typically takes place around 2,000°C", "correct": "c"}, {"num": 242, "q": "Secondary air in the combustion section is what percentage of the total air delivered?", "a": "Secondary air in the combustion section is 80% of the total air delivered", "b": "Secondary air in the combustion section is 20% of the total air delivered", "c": "Secondary air in the combustion section is 8% of the total air delivered", "correct": "a"}, {"num": 243, "q": "What decreases nitrogen oxides (NOx) production in the combustion process?", "a": "Increased combustion temperatures decrease nitrogen oxides (NOx) production in the combustion process", "b": "Low combustion temperatures decrease nitrogen oxides (NOx) production in the combustion process", "c": "Varying combustion temperatures decrease nitrogen oxides (NOx) production in the combustion process", "correct": "b"}, {"num": 244, "q": "What is meant by a combustion section mixture ratio of 15:1?", "a": "A mixture ratio of 15:1 is 15 parts air to 1 part fuel", "b": "A mixture ratio of 15:1 is 15 parts oxygen to 1 part fuel", "c": "A mixture ratio of 15:1 is 1 part air to 15 parts fuel", "correct": "a"}, {"num": 245, "q": "What is necessary for stable combustion in the combustion chamber?", "a": "A low-velocity airflow in the flame tube is necessary for stable combustion in the combustion chamber", "b": "Low air pressure in the flame tube is necessary for stable combustion in the combustion chamber", "c": "A high-velocity airflow in the flame tube is necessary for stable combustion in the combustion chamber", "correct": "a"}, {"num": 246, "q": "What is the main advantage of an annular combustion chamber?", "a": "The main advantage of an annular combustion chamber is more stable combustion", "b": "The main advantage of an annular combustion chamber is the ease of maintenance, removal and refit", "c": "The main advantage of an annular combustion chamber is the ease of starting", "correct": "c"}, {"num": 247, "q": "What is the primary advantage of a dual annular combustion (DAC) chamber?", "a": "The primary advantage of a DAC chamber is better fuel economy", "b": "The primary advantage of a DAC chamber is reduced harmful emissions", "c": "The primary advantage of a DAC chamber is that it is quieter in operation", "correct": "b"}, {"num": 248, "q": "What is transpiration cooling of a combustion chamber liner?", "a": "A double wall liner with internal cooling airflow achieves transpiration cooling of a combustion chamber liner", "b": "Air blowing onto the liner at 90° causes transpiration cooling of a combustion chamber liner", "c": "Transpiration cooling of a combustion chamber liner is achieved by a boundary layer of film cooling", "correct": "a"}, {"num": 249, "q": "What type of emission will a low combustion temperature increase?", "a": "A low combustion temperature increases nitrogen oxides (NOx)", "b": "A low combustion temperature increases carbon monoxide (CO)", "c": "A low combustion temperature increases hydrocarbons", "correct": "b"}, {"num": 250, "q": "How can turbine blades be attached to the disc?", "a": "Turbine blades can be attached to the disc by dovetail, Audi or fir tree root fitting", "b": "Turbine blades can be attached to the disc by de Laval bulb root, BMW, or fir tree root fitting", "c": "Turbine blades can be attached to the disc by de Laval, BMW, or Christmas tree root fitting", "correct": "b"}, {"num": 251, "q": "How does the size of the low-pressure turbine compare to the size of the high-pressure turbine, when a turbine section has more than one turbine wheel?", "a": "The low-pressure turbine is smaller than the high-pressure turbine", "b": "The low-pressure turbine is the same size as the high-pressure turbine", "c": "The low-pressure turbine is larger than the high-pressure turbine", "correct": "c"}, {"num": 252, "q": "On a reaction turbine, what form is the area between adjacent vanes?", "a": "On a reaction turbine, the area between adjacent vanes is increasing (divergent)", "b": "On a reaction turbine, the area between adjacent vanes is constant", "c": "On a reaction turbine, the area between adjacent vanes is decreasing (convergent)", "correct": "b"}, {"num": 253, "q": "On an impulse turbine, what form is the area between adjacent vanes?", "a": "On an impulse turbine, the area between adjacent vanes is constant", "b": "On an impulse turbine, the area between adjacent vanes is increasing (divergent)", "c": "On an impulse turbine, the area between adjacent vanes is decreasing (convergent)", "correct": "c"}, {"num": 254, "q": "What are 3 types of turbine blade profiles?", "a": "3 types of turbine blade profiles are impulse, reaction, and impulse/reaction", "b": "3 types of turbine blade profiles are bucket, aerofoil and reaction", "c": "3 types of turbine blade profiles are impact, aerofoil and impact/reaction", "correct": "a"}, {"num": 255, "q": "What are the chronological stages of turbine blade creep?", "a": "The chronological stages of turbine blade creep are: primary-secondary-failure", "b": "The chronological stages of turbine blade creep are: primary-secondary-elementary", "c": "The chronological stages of turbine blade creep are: primary-secondary-tertiary", "correct": "c"}, {"num": 256, "q": "What are the most creep-resistant turbine blades?", "a": "The most creep-resistant turbine blades are directionally-solidified structures", "b": "The most creep-resistant turbine blades are single-crystal structures", "c": "The most creep-resistant turbine blades are multi-grain structures", "correct": "b"}, {"num": 257, "q": "What do the turbine stator vanes (turbine nozzles) do to the velocity and/or direction of the combustion gases?", "a": "The turbine stator vanes only change the direction with no effect on the velocity of the combustion gases", "b": "The turbine stator vanes decrease the velocity and change the direction of the combustion gases", "c": "The turbine stator vanes increase the velocity and change the direction of the combustion gases", "correct": "c"}, {"num": 258, "q": "What is a common material for construction of turbine blades?", "a": "Superalloy is a common material for turbine blade construction", "b": "Steel alloy is a common material for turbine blade construction", "c": "Titanium alloy is a common material for turbine blade construction", "correct": "a"}, {"num": 259, "q": "What is the best crystalline structure for constructing a turbine blade to resist creep?", "a": "The best creep-resistant crystalline structure for the construction of a turbine blade is a single crystal", "b": "The best creep-resistant crystalline structure for the construction of a turbine blade is equiaxed", "c": "The best creep-resistant crystalline structure for the construction of a turbine blade is directionally solidified", "correct": "a"}, {"num": 260, "q": "What is the most common type of turbine blade root fitting?", "a": "The most common type of turbine blade root fitting is the de Laval bulb", "b": "The most common type of turbine blade root fitting is the fir tree", "c": "The most common type of turbine blade root fitting is the BMW hollow", "correct": "b"}, {"num": 261, "q": "What is the usual air source for active clearance control of a turbine case?", "a": "Active clearance control of a turbine case uses high-pressure compressor (HPC) bleed air", "b": "Active clearance control of a turbine case uses fan air", "c": "Active clearance control of a turbine case uses combustion-section secondary air", "correct": "b"}, {"num": 262, "q": "What type of engine is sometimes fitted with a radial inflow turbine?", "a": "Air starters are sometimes fitted with a radial inflow turbine", "b": "Turbofan engines are sometimes fitted with a radial inflow turbine", "c": "Turbo-prop engines are sometimes fitted with a radial inflow turbine", "correct": "a"}, {"num": 263, "q": "What type of turbine does a modern turbojet engine use?", "a": "A modern turbojet engine uses a pure impulse turbine", "b": "A modern turbojet engine uses a pure reaction turbine", "c": "A modern turbojet engine uses an impulse/reaction turbine", "correct": "c"}, {"num": 264, "q": "Where can a pure impulse turbine be used?", "a": "A large turbofan engine can use a pure impulse turbine", "b": "A starter motor can use a pure impulse turbine", "c": "A turbo-prop engine can use a pure impulse turbine", "correct": "b"}, {"num": 265, "q": "Where is cooling air applied for film-cooling a nozzle-guide vane?", "a": "Cooling air is applied to the outside surface of the vane for film-cooling a nozzle-guide vane", "b": "Cooling air is applied to the outside and inside surfaces of the vane for film-cooling a nozzle-guide vane", "c": "Cooling air is applied to the inside surface of the vane for film-cooling a nozzle-guide vane", "correct": "a"}, {"num": 266, "q": "Which turbine rotor(s) is/are likely to be shrouded?", "a": "The high-pressure turbine (HPT) is most likely to be shrouded", "b": "The low-pressure turbine (LPT) is most likely to be shrouded", "c": "Either the LPT or HPT might be shrouded", "correct": "b"}, {"num": 267, "q": "How can mixing core and bypass streams on a bypass engine be achieved?", "a": "Mixing of core and bypass streams on a bypass engine can only be done internally", "b": "Mixing of core and bypass streams on a bypass engine can be done internally or externally", "c": "Mixing of core and bypass streams on a bypass engine can only be done externally", "correct": "b"}, {"num": 268, "q": "How is noise suppression in the core gas exhaust of a bypass engine achieved?", "a": "Noise suppression in the core gas exhaust of a bypass engine is achieved by elongating the exhaust pipe", "b": "Noise suppression in the core gas exhaust of a bypass engine is achieved by using swirl vanes", "c": "Noise suppression in the core gas exhaust of a bypass engine is achieved by using lobes (corrugations)", "correct": "c"}, {"num": 269, "q": "How many levels of safety are mandatory on commercial air transport aircraft to prevent accidental operation of thrust reversers in flight?", "a": "One (1) level of safety is mandatory to prevent accidental operation of thrust reversers in flight", "b": "Three (3) levels of safety are mandatory to prevent accidental operation of thrust reversers in flight", "c": "Two (2) levels of safety are mandatory to prevent accidental operation of thrust reversers in flight", "correct": "b"}, {"num": 270, "q": "What can the exhaust of a turbo-prop engine be designed to achieve?", "a": "The exhaust of a turbo-prop engine can be designed to assist cold airflow through the oil cooler", "b": "The exhaust of a turbo-prop engine can be designed to provide heating to the fuel", "c": "The exhaust of a turbo-prop engine can be designed to generate additional thrust by adding reheat (afterburner)", "correct": "a"}, {"num": 271, "q": "What does an exhaust pressure ratio of 2:1 represent?", "a": "An exhaust pressure ratio of 2:1 represents nozzle exit pressure twice that of the turbine exit pressure", "b": "An exhaust pressure ratio of 2:1 represents turbine exit pressure twice that of nozzle exit pressure", "c": "An exhaust pressure ratio of 2:1 represents compressor discharge pressure being twice that of the exhaust pressure", "correct": "b"}, {"num": 272, "q": "What feature of a helicopter exhaust design helps to improve hover capability?", "a": "The divergent shape of a helicopter exhaust helps to improve hover capability", "b": "The convergent shape of a helicopter exhaust helps to improve hover capability", "c": "To help improve hover capability, a helicopter exhaust is made as long as possible", "correct": "a"}, {"num": 273, "q": "What happens to air pressure through the divergent section of a CON-DI nozzle?", "a": "Air pressure through the divergent section of a CON-DI nozzle increases", "b": "Air pressure through the divergent section of a CON-DI nozzle remains the same", "c": "Air pressure through the divergent section of a CON-DI nozzle decreases", "correct": "c"}, {"num": 274, "q": "What is the function of a common nozzle assembly (CNA)?", "a": "A CNA is a standard common exhaust fitted to different APUs", "b": "A CNA is used for mixing the hot-stream and cold-stream gases", "c": "A CNA standardises the velocity on common engine types", "correct": "b"}, {"num": 275, "q": "What is the maximum flow velocity through a convergent nozzle?", "a": "The maximum flow velocity through a convergent nozzle is above Mach 1", "b": "The maximum flow velocity through a convergent nozzle is Mach 0.7", "c": "The maximum flow velocity through a convergent nozzle is Mach 1", "correct": "c"}, {"num": 276, "q": "What is the purpose of an eductor pipe on an auxiliary power unit (APU) exhaust system?", "a": "The eductor pipe on an APU exhaust system is for thrust augmentation", "b": "The eductor pipe on an APU exhaust system helps to cool the exhaust", "c": "The eductor pipe on an APU exhaust system helps to reduce noise", "correct": "b"}, {"num": 277, "q": "What is the purpose of the eductor exhaust pipe system?", "a": "The eductor exhaust pipe system draws ambient air into the exhaust stream to increase airflow", "b": "The eductor exhaust pipe system draws ambient air into the exhaust stream for cooling", "c": "The eductor exhaust pipe system draws ambient air into the exhaust stream to have a suction effect", "correct": "b"}, {"num": 278, "q": "What is the purpose of the jet pipe, also known as the tail pipe?", "a": "The purpose of the jet pipe is to increase the pressure of the gases as much as possible", "b": "The purpose of the jet pipe is to accelerate the gases as much as possible", "c": "The purpose of the jet pipe is to carry the hot gases away from the airframe", "correct": "c"}, {"num": 279, "q": "What produces the greatest noise signature on a high-bypass turbofan engine?", "a": "The exhaust produces the loudest noise from a high-bypass turbofan engine", "b": "The compressor produces the loudest noise from a high-bypass turbofan engine", "c": "The fan produces the loudest noise from a high-bypass turbofan engine", "correct": "c"}, {"num": 280, "q": "What type(s) of thrust is/are produced in a convergent/divergent nozzle?", "a": "Kinetic and pressure thrust are produced in a convergent/divergent nozzle", "b": "Only pressure thrust is produced in a convergent/divergent nozzle", "c": "Only kinetic thrust is produced in a convergent/divergent nozzle", "correct": "a"}, {"num": 281, "q": "Which frequency of noise from a jet engine travels the furthest through the atmosphere?", "a": "Low-frequency (low-pitch) noise travels a greater distance than high-frequency (high-pitch) noise", "b": "Low-frequency (low-pitch) noise travels the same distance as high-frequency (high-pitch) noise", "c": "Low-frequency (low-pitch) noise travels a lesser distance than high-frequency (high-pitch) noise", "correct": "a"}, {"num": 282, "q": "Why is a rotorcraft tailpipe normally divergent in shape?", "a": "A rotorcraft tailpipe is normally divergent to improve thrust", "b": "A rotorcraft tailpipe is normally divergent for noise suppression", "c": "A rotorcraft tailpipe is normally divergent to improve hover stability", "correct": "c"}, {"num": 283, "q": "With what frequency of noise are large eddies from the exhaust generally associated?", "a": "Large eddies from the exhaust are generally associated with low-frequency noise", "b": "Large eddies from the exhaust are generally associated with high-frequency noise", "c": "Large eddies from the exhaust are generally associated with all frequencies of noise", "correct": "a"}, {"num": 284, "q": "How does the thread-type labyrinth seal work?", "a": "The thread-type labyrinth seal uses pressurised air to maintain the oil inside the bearing housing", "b": "The thread-type labyrinth seal uses an abradable lining to reduce wear", "c": "The thread-type labyrinth seal uses flexible brushes against a ceramic surface to provide a seal", "correct": "a"}, {"num": 285, "q": "How much more radial load can a roller bearing take compared to a ball bearing?", "a": "Compared to a ball bearing, a roller bearing can take approximately 60% more radial load", "b": "Compared to a ball bearing, a roller bearing can take approximately 20% more radial load", "c": "Compared to a ball bearing, a roller bearing can take approximately 100% more radial load", "correct": "a"}, {"num": 286, "q": "What bearings does a gas-turbine engine rotor require?", "a": "A gas-turbine engine rotor requires a thrust bearing and a support bearing", "b": "A gas-turbine engine rotor requires at least 2 support bearings", "c": "A gas-turbine engine rotor requires at least 2 thrust bearings", "correct": "a"}, {"num": 287, "q": "What is the defining feature of a crowned bearing?", "a": "A crowned bearing has a special surface coating which improves wear resistance", "b": "A crowned bearing has a larger outer ring for increased load resistance", "c": "A crowned bearing is slightly spherical for misalignment tolerance", "correct": "c"}, {"num": 288, "q": "What is the most common seal in a gas turbine?", "a": "The most common seal in a gas turbine is a carbon seal", "b": "The most common seal in a gas turbine is a labyrinth seal", "c": "The most common seal in a gas turbine is a Garlock seal", "correct": "b"}, {"num": 289, "q": "What is the operating principle of a carbon seal?", "a": "A carbon seal has oil pressure on both sides", "b": "A carbon seal has positive contact with a polished surface", "c": "A carbon seal has positive airflow over a polished surface", "correct": "b"}, {"num": 290, "q": "What is true regarding labyrinth seals used on a gas turbine engine?", "a": "Labyrinth seals are used on a gas turbine engine because they can withstand high temperatures, however they have higher friction", "b": "Labyrinth seals are used on a gas turbine engine because they have no friction and can withstand high temperatures", "c": "Labyrinth seals are used on a gas turbine engine because they have no friction, however they cannot withstand high temperatures", "correct": "b"}, {"num": 291, "q": "What kind of loads can a roller bearing support?", "a": "A roller bearing can support both axial and radial loads", "b": "A roller bearing can only support axial loads", "c": "A roller bearing can only support radial loads", "correct": "c"}, {"num": 292, "q": "Which main engine bearing on a turbofan is the most heavily loaded?", "a": "All bearings on a turbofan have equal loads", "b": "The No. 1 main engine bearing on a turbofan is the most heavily loaded", "c": "The aft main engine bearing on a turbofan is the most heavily loaded", "correct": "b"}, {"num": 293, "q": "Which type(s) of bearing can take an axial load?", "a": "Roller and ball bearings can take an axial load", "b": "Only roller bearings can take an axial load", "c": "Only ball bearings can take an axial load", "correct": "c"}, {"num": 294, "q": "How do you test for water in a gas turbine engine oil?", "a": "You test for water in a gas turbine engine oil using litmus paper", "b": "You test for water in a gas turbine engine oil by adding a food dye", "c": "You test for water in a gas turbine engine oil by heating it to 200°C and listening for crackles", "correct": "c"}, {"num": 295, "q": "If microbiological growth is found, what chemical remedial treatment can be used?", "a": "Prist can be used as a chemical remedial treatment", "b": "Biopor can be used as a chemical remedial treatment", "c": "Microbuster can be used as a chemical remedial treatment", "correct": "b"}, {"num": 296, "q": "Of what fuel types is Jet B a mixture?", "a": "Jet B is a mixture of 70% kerosene and 30% gasoline", "b": "Jet B is a mixture of 30% kerosene and 70% gasoline", "c": "Jet B is a mixture of a 50/50 mix of kerosene and gasoline", "correct": "b"}, {"num": 297, "q": "What is a measurable film of oil maintained between moving surfaces called?", "a": "A measurable film of oil maintained between moving surfaces is called boundary lubrication", "b": "A measurable film of oil maintained between moving surfaces is called splash lubrication", "c": "A measurable film of oil maintained between moving surfaces is called film lubrication", "correct": "c"}, {"num": 298, "q": "What is an HTS oil?", "a": "An HTS oil has high-time service", "b": "An HTS oil has high thermal stability", "c": "An HTS oil is highly temperature sensitive", "correct": "b"}, {"num": 299, "q": "What is ethylene glycol monomethyl?", "a": "Ethylene glycol monomethyl is a fuel icing inhibitor", "b": "Ethylene glycol monomethyl is a fuel tank corrosion inhibitor", "c": "Ethylene glycol monomethyl is a fuel flash point suppressor", "correct": "a"}, {"num": 300, "q": "What is meant by the 'pour point' of an oil?", "a": "The 'pour point' of an oil is a measure of the centistokes of the oil", "b": "The 'pour point' of an oil is the point at which the oil does not pour at low temperatures", "c": "The 'pour point' of an oil is a measure of viscosity", "correct": "b"}, {"num": 301, "q": "What is meant by the flash point of an oil?", "a": "The flash point of an oil is the temperature at which the oil spontaneously ignites", "b": "The flash point of an oil is the lowest temperature at which it can form an ignitable mixture", "c": "The flash point of an oil is the highest temperature at which it can form an ignitable mixture", "correct": "b"}, {"num": 302, "q": "What is Prist?", "a": "Prist is an icing inhibitor for fuel", "b": "Prist is an anti-fungal additive for fuel", "c": "Prist is an oil anti-oxidant", "correct": "a"}, {"num": 303, "q": "What is the chemical name for growths found in Jet fuel?", "a": "Staphylococcus aureus is a microbiological growth in Jet fuel", "b": "Clostridium botulinum is a microbiological growth in Jet fuel", "c": "Cladosporium Resinae is a microbiological growth in Jet fuel", "correct": "c"}];
+window.DATA = DATA; // exposed for QA/testing purposes; no functional effect
+const PART_IDX = 4;
+const TOTAL = DATA.length;
+
+const answers = {}; // num -> {sel:'a'|'b'|'c', ok:bool}
+let cur = 0; // index into DATA
+let done = false;
+
+const els = {
+  grid: document.getElementById('breakerGrid'),
+  qwrap: document.getElementById('qwrap'),
+  navbar: document.getElementById('navbar'),
+  btnBack: document.getElementById('btnBack'),
+  btnNext: document.getElementById('btnNext'),
+  btnRestart: document.getElementById('btnRestart'),
+  statAnswered: document.getElementById('statAnswered'),
+  statCorrect: document.getElementById('statCorrect'),
+  progressFill: document.getElementById('progressFill'),
+  sidebar: document.getElementById('sidebar'),
+  menuToggle: document.getElementById('menuToggle'),
+};
+
+function buildGrid(){
+  els.grid.innerHTML = '';
+  DATA.forEach((q, i) => {
+    const b = document.createElement('div');
+    b.className = 'breaker';
+    b.textContent = q.num;
+    b.dataset.idx = i;
+    b.addEventListener('click', () => { done = false; cur = i; render(); closeMobileSidebar(); });
+    els.grid.appendChild(b);
+  });
+}
+
+function refreshGrid(){
+  const tiles = els.grid.children;
+  for (let i=0;i<tiles.length;i++){
+    const t = tiles[i];
+    t.classList.remove('current','correct','wrong');
+    const a = answers[DATA[i].num];
+    if (a) t.classList.add(a.ok ? 'correct' : 'wrong');
+    if (i===cur && !done) t.classList.add('current');
+  }
+}
+
+function refreshStats(){
+  const answeredCount = Object.keys(answers).length;
+  const correctCount = Object.values(answers).filter(a=>a.ok).length;
+  els.statAnswered.textContent = answeredCount + ' / ' + TOTAL;
+  els.statCorrect.textContent = correctCount;
+  els.progressFill.style.width = (answeredCount/TOTAL*100) + '%';
+}
+
+function letterMark(letter){ return letter.toUpperCase(); }
+
+function renderQuestion(){
+  const q = DATA[cur];
+  const a = answers[q.num];
+  const answered = !!a;
+
+  let html = '';
+  html += '<div class="qcard">';
+  html += '<div class="qmeta"><span class="qnum-badge">Q' + q.num + '</span>';
+  html += '<span class="qstatus">' + (answered ? (a.ok ? 'Correct' : 'Incorrect') : 'Not answered yet') + '</span></div>';
+  html += '<p class="qtext">' + escapeHtml(q.q) + '</p>';
+  html += '<div class="options">';
+  ['a','b','c'].forEach(letter => {
+    let cls = 'opt';
+    let mark = '';
+    if (answered){
+      cls += ' locked';
+      if (letter === q.correct){ cls += ' is-correct'; mark = '✓'; }
+      else if (letter === a.sel){ cls += ' is-wrong'; mark = '✗'; }
+    }
+    html += '<button class="' + cls + '" data-letter="' + letter + '" ' + (answered ? 'disabled' : '') + '>';
+    html += '<span class="optlet">' + letterMark(letter) + '</span>';
+    html += '<span>' + escapeHtml(q[letter]) + '</span>';
+    if (mark) html += '<span class="mark">' + mark + '</span>';
+    html += '</button>';
+  });
+  html += '</div>';
+
+  let fbHtml = '';
+  if (answered){
+    if (a.ok){
+      fbHtml = '<div class="feedback-line correct">✓ Correct.</div>';
+    } else {
+      fbHtml = '<div class="feedback-line wrong">✗ Incorrect — correct answer is ' + letterMark(q.correct) + '.</div>';
+    }
+  }
+  html += fbHtml;
+  html += '</div>';
+
+  els.qwrap.innerHTML = html;
+
+  if (!answered){
+    els.qwrap.querySelectorAll('.opt').forEach(btn => {
+      btn.addEventListener('click', () => selectAnswer(q, btn.dataset.letter));
+    });
+  }
+}
+
+function selectAnswer(q, letter){
+  if (answers[q.num]) return;
+  answers[q.num] = { sel: letter, ok: letter === q.correct };
+  refreshStats();
+  refreshGrid();
+  renderQuestion();
+}
+
+function renderDone(){
+  const answeredCount = Object.keys(answers).length;
+  const correctCount = Object.values(answers).filter(a=>a.ok).length;
+  const pct = TOTAL ? Math.round(correctCount/TOTAL*100) : 0;
+  let html = '<div class="done">';
+  html += '<div class="qstatus">PART 4 COMPLETE</div>';
+  html += '<div class="score">' + correctCount + ' / ' + TOTAL + '</div>';
+  html += '<div class="scoresub">' + pct + '% correct · ' + answeredCount + ' of ' + TOTAL + ' answered</div>';
+  html += '<div class="actions">';
+  html += '<button class="navbtn" id="btnReview">Review questions</button>';
+  html += '<button class="navbtn primary" id="btnRestart2">Restart this part</button>';
+  html += '</div></div>';
+  els.qwrap.innerHTML = html;
+  document.getElementById('btnReview').addEventListener('click', () => { done=false; cur = firstUnansweredOrZero(); render(); });
+  document.getElementById('btnRestart2').addEventListener('click', restart);
+}
+
+function firstUnansweredOrZero(){
+  for (let i=0;i<DATA.length;i++){ if(!answers[DATA[i].num]) return i; }
+  return 0;
+}
+
+function render(){
+  if (done){
+    renderDone();
+    els.navbar.style.display = 'none';
+  } else {
+    renderQuestion();
+    els.navbar.style.display = 'flex';
+    els.btnBack.disabled = (cur === 0);
+    els.btnNext.textContent = (cur === DATA.length - 1) ? 'Finish →' : 'Next →';
+  }
+  refreshGrid();
+  refreshStats();
+  els.qwrap.scrollTop = 0;
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+els.btnBack.addEventListener('click', () => { if (cur>0){ cur--; render(); } });
+els.btnNext.addEventListener('click', () => {
+  if (cur < DATA.length - 1){ cur++; render(); }
+  else { done = true; render(); }
+});
+
+function restart(){
+  for (const k in answers) delete answers[k];
+  cur = 0; done = false;
+  render();
+}
+els.btnRestart.addEventListener('click', () => {
+  if (Object.keys(answers).length === 0 || confirm('Clear all your answers for this part and start over?')) restart();
+});
+
+els.menuToggle.addEventListener('click', () => els.sidebar.classList.toggle('open'));
+function closeMobileSidebar(){ if (window.innerWidth <= 860) els.sidebar.classList.remove('open'); }
+
+function initApp(){
+  try {
+    buildGrid();
+    render();
+  } catch (e) {
+    document.body.innerHTML = '<div style="color:#e0566b;background:#14171c;padding:24px;font-family:monospace;white-space:pre-wrap;">Failed to load quiz: ' + (e && e.message ? e.message : e) + '</div>';
+  }
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+</script>
+</body>
+</html>
